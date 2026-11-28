@@ -106,11 +106,18 @@ input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px!impo
 }
 @media (prefers-reduced-motion:reduce){.pop{animation:none}.btn:active{transform:none}}
 @media (prefers-color-scheme:dark){html{color-scheme:light}}
+
+.otp{display:flex;gap:8px;justify-content:center;margin:16px 0}
+.otp input{width:46px;height:56px;text-align:center;font-size:26px;font-weight:800;padding:0;border-radius:12px;border:2px solid var(--line);-webkit-text-security:disc}
+.otp input:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px var(--pri2)}
+.otp.bad input{border-color:var(--red);animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#nojs{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#241a63;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif}
 </style>
 </head>
 <body>
 <div id="fatal"></div>
-<noscript><p style="padding:20px">Please enable JavaScript to play Kitty Wealth Quest.</p></noscript>
+<noscript><div id="nojs"><div style="font-size:56px">🚫</div><h1>JavaScript is blocked</h1><p>Kitty Wealth Quest needs JavaScript to run.<br>Please enable JavaScript in your browser settings (or turn off your script blocker for this site) and reload the page.</p></div></noscript>
 <div id="app"><p style="padding:30px;text-align:center;color:#6b6f8d">Loading Kitty Wealth Quest…</p></div>
 <nav class="nav" id="nav"></nav>
 <script>
@@ -376,10 +383,17 @@ const pc=(x,d=0)=>(x>=0?'+':'')+x.toFixed(d)+'%';
 let MEM=null;
 function load(){try{const t=window.localStorage.getItem('kwq1');if(t)return JSON.parse(t);}catch(e){}return MEM;}
 function save(){try{localStorage.setItem('kwq1',JSON.stringify(S));}catch(e){}MEM=JSON.parse(JSON.stringify(S));}
+const DEFAULT_URL="https://script.google.com/macros/s/AKfycbzSaj93Lkc6VyMDFY--ZFX4faWbFp2VTM0YG4qjY3w04MbwSbSj-Wj5xPhsLPaE2nut/exec";
+const DEFAULT_KEY="KITTY";
+function defHost(){return {fams:[],salt:DEFAULT_KEY,lock:false,entries:{},wa:{},tab:'scores',url:DEFAULT_URL};}
 let S=null;try{S=load();}catch(e){S=null;}
 if(!S||typeof S!=='object')S=null;
-S=S||{role:'home',cfg:null,p:null,host:{fams:Array.from({length:10},(_,i)=>'Family '+(i+1)),salt:'',lock:true,entries:{},wa:{},tab:'setup'},tab:'play'};
-if(!S.host)S.host={fams:Array.from({length:10},(_,i)=>'Family '+(i+1)),salt:'',lock:true,entries:{},wa:{},tab:'setup'};
+S=S||{role:'home',cfg:null,p:null,host:defHost(),tab:'play'};
+if(!S.host)S.host=defHost();
+if(!S.host.url)S.host.url=DEFAULT_URL;
+if(!S.host.salt)S.host.salt=DEFAULT_KEY;
+if(!S.cfg)S.cfg={f:[],s:DEFAULT_KEY,l:0,u:DEFAULT_URL};
+if(!S.cfg.u)S.cfg.u=DEFAULT_URL;
 const UI={alloc:null,card:null,tab:'play',showBots:true,board:'fam',round:0,toast:'',lastRound:null};
 
 function scTop(){try{window.scrollTo(0,0);}catch(e){}}
@@ -483,8 +497,8 @@ function homeView(){
 function joinView(){
   const fams=S.cfg&&S.cfg.f&&S.cfg.f.length;
   return '<div class="card"><h2>Join the game</h2>'+
-   '<label>Game code from host (optional)</label><input type="text" id="gc" placeholder="Paste game code" value="'+esc(UI.gc||'')+'"><button class="btn sec sm" style="margin-top:8px" data-act="applycode">Use code</button>'+
-   (fams?'<p class="xs mut">Code accepted: '+S.cfg.f.length+' families'+(S.cfg.l?', round keys ON':'')+'</p>':'<p class="xs mut">No code? You can still play in practice mode.</p>')+
+   '<label>Game code from host (only if the host gave you one)</label><input type="text" id="gc" placeholder="Paste game code" value="'+esc(UI.gc||'')+'"><button class="btn sec sm" style="margin-top:8px" data-act="applycode">Use code</button>'+
+   (fams?'<p class="xs mut">Code accepted: '+S.cfg.f.length+' families'+(S.cfg.l?', round keys ON':'')+'</p>':'<p class="xs mut">No code needed. Just enter your family name and your name. Both partners should type the family name the same way.</p>')+
    '<label>Family name</label>'+(fams?'<select id="fam">'+S.cfg.f.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select>':'<input type="text" id="fam" placeholder="e.g. Sharma Family">')+
    '<label>Your name (or "Rahul &amp; Neha" if sharing a phone)</label><input type="text" id="pname" placeholder="Name">'+
    '<button class="btn" style="margin-top:14px" data-act="join">Start playing</button></div>';
@@ -576,7 +590,7 @@ function resultView(p){
    '<div style="margin-top:8px">'+(rep.panic?'<span class="chip r">😱 Panic sell</span>':'')+(rep.fomo?'<span class="chip r">🏃 FOMO chase</span>':'')+(rep.dip?'<span class="chip g">🛒 Dip buyer</span>':'')+(rep.steady?'<span class="chip g">🧘 Steady hand</span>':'')+(rep.turnPct>0.6?'<span class="chip y">🔄 Heavy churn</span>':'')+'</div></div>';
   h+='<div class="lesson"><b>💡 Money Lesson</b><p>'+esc(L[0])+'</p><p>'+esc(L[1])+'</p></div>';
   h+='<div class="card" style="margin-top:12px"><div class="grid2 c"><div><div class="xs mut">Wealth &amp; Goals</div><div class="big">'+sc.wg+'</div></div><div><div class="xs mut">Resilience</div><div class="big">'+sc.rs+'</div></div></div><div class="c b" style="margin-top:6px">Overall score: '+sc.sc+'</div></div>';
-  h+='<button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy my score for the host</button><button class="btn" data-act="next">'+(r>=8?'See my final scorecard 🎉':'On to Year '+(r+1)+' →')+'</button>';
+  h+='<div id="syncst" class="xs mut c" style="margin-bottom:8px">'+esc(syncText())+'</div><button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy my score for the host</button><button class="btn" data-act="next">'+(r>=8?'See my final scorecard 🎉':'On to Year '+(r+1)+' →')+'</button>';
   return h;
 }
 function awardsFor(p){
@@ -590,7 +604,7 @@ function finalView(p){
   h+='<div class="card"><h3>Versus the ghost families</h3><table>'+bots.concat([{b:{emoji:'🫵',name:'You'},sc:sc.sc}]).sort((a,b)=>b.sc-a.sc).map(x=>'<tr '+(x.b.name==='You'?'style="font-weight:800;background:#fff8dc"':'')+'><td>'+x.b.emoji+' '+esc(x.b.name)+'</td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
   const aw=awardsFor(pay);h+='<div class="card"><h3>Your badges</h3>'+(aw.length?aw.map(x=>'<span class="chip p">'+x+'</span>').join(''):'<span class="mut">Play on, a badge is waiting.</span>')+'</div>';
   h+='<div class="card"><h3>Remember these 4</h3><p class="sm">1. Time in the market beats timing the market.<br>2. Money needed soon should not ride the market.<br>3. Insurance + emergency fund protect compounding.<br>4. Raise your SIP when your income rises.</p></div>';
-  h+='<button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy final score for the host</button><button class="btn ghost" data-act="again">🔁 Play again (practice)</button>';
+  h+='<div id="syncst" class="xs mut c" style="margin-bottom:8px">'+esc(syncText())+'</div><button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy final score for the host</button><button class="btn ghost" data-act="again">🔁 Play again (practice)</button>';
   return h;
 }
 function rulesView(){
@@ -616,26 +630,44 @@ function meView(){
   return h;
 }
 
+/* ----- cloud sync (player -> Google Sheet) ----- */
+function syncText(){const p=S.p;if(!p||!S.cfg||!S.cfg.u)return '';
+  if(p.outbox&&p.outbox.length)return p.fail?'☁️ Could not reach the host sheet. Will retry; or use the copy button below.':'☁️ Sending your score to the host…';
+  return p.sent?'☁️ Score sent to the host ✓':'';}
+function updSync(){const e=document.getElementById('syncst');if(e)e.textContent=syncText();}
+function flushOutbox(){
+  const p=S.p;if(!p||!S.cfg||!S.cfg.u||!p.outbox||!p.outbox.length)return;
+  p.outbox.slice().forEach(pl=>{
+    let ok=false;
+    try{
+      fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:S.cfg.s,p:pl})})
+      .then(()=>{p.outbox=p.outbox.filter(x=>x.r!==pl.r);p.sent=(p.sent||0)+1;p.fail=false;save();updSync();})
+      .catch(()=>{p.fail=true;updSync();});
+    }catch(e){p.fail=true;}
+  });
+}
 /* ----- actions (player) ----- */
 const ACT={};
 ACT.goplayer=()=>{S.role='player';if(!S.p)S.p=null;save();render();};
 ACT.gohost=()=>{S.role='host';save();render();};
-ACT.home=()=>{S.role='home';save();render();};
+ACT.home=()=>{S.role='home';HOSTOK=false;try{sessionStorage.removeItem('kwq_h');}catch(e){}save();render();};
 ACT.applycode=()=>{const v=($('#gc')||{}).value||'';try{const c=b64d(v.trim());if(!c.f)throw 0;S.cfg=c;UI.gc=v;save();render();toast('Game code accepted');}catch(e){toast('That code did not work');}};
 ACT.join=()=>{const fam=norm(($('#fam')||{}).value),name=norm(($('#pname')||{}).value);if(!fam||!name){toast('Please add family and name');return;}
   S.p=newPlayer(fam,name);UI.alloc=null;UI.lastRound=null;save();render();};
 ACT.openround=()=>{const r=S.p.st.r+1;const k=(($('#okey')||{}).value||'').trim();if(k===roundKey(S.cfg.s,r,'O')){S.p.openedFor=r;save();render();}else toast('Wrong key. Ask the host.');};
 ACT.lock=()=>{const p=S.p,r=p.st.r+1;p.pend={alloc:{...UI.alloc},card:UI.card};p.phase='locked';save();render();scTop();};
 ACT.reveal=()=>{const p=S.p,r=p.st.r+1;if(S.cfg&&S.cfg.l){const k=(($('#rkey')||{}).value||'').trim();if(k!==roundKey(S.cfg.s,r,'R')){toast('Wrong key. Wait for the host.');return;}}
-  const res=playRound(p.st,p.pend.alloc,p.pend.card);p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;save();render();scTop();};
-ACT.next=()=>{S.p.phase='play';S.p.rep=null;UI.lastRound=null;save();render();scTop();};
+  const res=playRound(p.st,p.pend.alloc,p.pend.card);p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;
+  if(S.cfg&&S.cfg.u){p.outbox=(p.outbox||[]).filter(x=>x.r!==res.rep.r);p.outbox.push(mkPayload(p.fam,p.name,p.st));}
+  save();render();scTop();flushOutbox();};
+ACT.next=()=>{flushOutbox();S.p.phase='play';S.p.rep=null;UI.lastRound=null;save();render();scTop();};
 ACT.sharescore=()=>{const p=S.p;copy(shareText(mkPayload(p.fam,p.name,p.st)));};
 ACT.again=()=>{const p=S.p;S.p=newPlayer(p.fam,p.name);UI.lastRound=null;save();render();};
 
 /* ===== UI: host console, finale, render ===== */
 const H=()=>S.host;
-function ensureSalt(){if(!H().salt){H().salt=Math.random().toString(36).slice(2,5).toUpperCase();}}
-function gameCode(){ensureSalt();return b64e({f:H().fams,s:H().salt,l:H().lock?1:0});}
+function ensureSalt(){if(!H().salt){H().salt=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10).toUpperCase();}}
+function gameCode(){ensureSalt();return b64e({f:H().fams,s:H().salt,l:H().lock?1:0,u:H().url||''});}
 function addEntry(p){const k=fkey(p.f)+'|'+fkey(p.n);const e=H().entries[k]||(H().entries[k]={});e[p.r]=p;}
 function overlay(html){const o=document.createElement('div');o.className='overlay';o.innerHTML=html;document.body.appendChild(o);return o;}
 let _bots=null;function bots(){if(!_bots)_bots=botScores();return _bots;}
@@ -653,9 +685,15 @@ function famBoard(R){
 }
 function botRows(R){if(!R)return [];return bots().map(b=>{const x=b.runs[R-1];return {bot:true,name:b.bot.emoji+' '+b.bot.name,sc:x.sc.sc,gs:x.sc.gs,ws:x.sc.ws,rs:x.sc.rs,nw:Math.round(x.nw)};});}
 
+function sheetCard(){
+  const hh=H();if(!hh.url)return '<div class="card sm">☁️ <b>Google Sheet not linked.</b> Add the Web App URL in the 🛠️ Setup tab to receive scores automatically.</div>';
+  const t=hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never';
+  return '<div class="card"><div class="row sp"><b>☁️ Google Sheet</b><span class="xs mut">Last sync: '+t+'</span></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="sync">🔄 Sync from sheet</button><button class="btn ghost sm" data-act="toggleauto">Auto-refresh: '+(UI.auto===false?'OFF':'ON (15s)')+'</button></div></div>';
+}
 function scoresView(){
   const R=UI.round||maxRound(),mr=maxRound();const hh=H();
   let h='<div class="top"><div class="brand">🏆 Scoreboard</div><span class="pill">Round '+(R||'-')+'</span></div>';
+  h+=sheetCard();
   h+='<div class="card"><label style="margin-top:0">Paste players\' score messages (many at once)</label><textarea id="paste" placeholder="Paste WhatsApp messages with KK1: codes"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" data-act="addscores">Add scores</button><button class="btn ghost sm" data-act="clearscores">Clear all</button></div></div>';
   const n=Object.keys(hh.entries).length;
   if(!n)return h+'<div class="card c mut">No scores yet. Players tap "Copy my score for the host" after each round, or use the 💬 WhatsApp tab to resolve rounds from chat replies.</div>';
@@ -692,7 +730,8 @@ function setupView(){
   '<div class="card"><h3>1. Families (one per line)</h3><textarea id="fams">'+esc(hh.fams.join('\n'))+'</textarea>'+
   '<label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" id="lock" '+(hh.lock?'checked':'')+' style="width:auto"> Use round keys (host opens and reveals each round)</label>'+
   '<button class="btn" style="margin-top:10px" data-act="savesetup">Save &amp; create game code</button></div>'+
-  '<div class="card"><h3>2. Share with players</h3><p class="sm mut">Send this code in your WhatsApp group together with the game link. Players paste it on the join screen.</p><pre class="copy">'+esc(gameCode())+'</pre><button class="btn sec" data-act="copycode">Copy invite message</button></div>'+
+  '<div class="card"><h3>2. Google Sheet link ✓ connected</h3><p class="sm mut">Already built in. Players\' scores reach the Scores tab automatically. You only need this box to switch to a different sheet.</p><input type="text" id="gurl" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(hh.url||'')+'"><div class="row" style="margin-top:8px"><button class="btn sm" data-act="saveurl">Save link</button><button class="btn ghost sm" data-act="testurl">Test connection</button></div></div>'+
+  '<div class="card"><h3>3. Share with players</h3><p class="sm mut">Easy way: just send the game link. Players join with family + name, no code needed. (Use the code below only after \'Start a fresh game\', or to list family names and use round keys.)</p><pre class="copy">'+esc(gameCode())+'</pre><button class="btn sec" data-act="copycode">Copy invite message</button></div>'+
   '<div class="card"><h3>Quick start</h3><p class="sm">Open 🎬 Rounds to see this game\'s keys and run each round. Use 🏆 Scores to paste score messages. No server needed: everything works on phones.</p><button class="btn red sm" data-act="resethost">Reset all host data</button></div>';
 }
 function roundsView(){
@@ -782,10 +821,34 @@ function finale(){
   o.querySelector('#fn').onclick=()=>{if(i<slides.length-1){i++;show();}else o.remove();};o.querySelector('#fp').onclick=()=>{if(i>0){i--;show();}};o.querySelector('#fc').onclick=()=>o.remove();
 }
 
+/* ---- host: Google Sheet sync ---- */
+function entryCount(){let n=0;Object.values(H().entries).forEach(e=>n+=Object.keys(e).length);return n;}
+async function syncSheet(silent){
+  const u=H().url;if(!u){if(!silent)toast('Add the Web App URL in Setup first');return -1;}
+  ensureSalt();
+  try{
+    const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(H().salt)+'&t='+Date.now());
+    const j=await r.json();if(!j||!j.ok)throw new Error('bad');
+    let n=0;(j.players||[]).forEach(p=>{if(p&&p.v===1&&p.k===hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000){addEntry(p);n++;}});
+    H().lastSync=Date.now();save();if(!silent)toast('Synced: '+n+' score'+(n===1?'':'s')+' from the sheet');return n;
+  }catch(e){if(!silent)toast('Could not read the sheet. Check the URL / deployment.');return -1;}
+}
+ACT.saveurl=()=>{H().url=norm(($('#gurl')||{}).value);save();toast(H().url?'Link saved. Share a fresh game code!':'Link removed');render();};
+ACT.testurl=async()=>{const u=norm(($('#gurl')||{}).value);if(!u){toast('Paste the URL first');return;}
+  try{const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'ping=1');const j=await r.json();toast(j&&j.ok?'Connected to your Google Sheet ✓':'Reached it, but the reply was unexpected');}catch(e){toast('Could not connect. Re-deploy as Anyone and use the /exec URL.');}};
+ACT.newgame=()=>{const o=overlay('<div class="body"><h2>Start a fresh game?</h2><p class="mut">Clears scores on this phone and uses a new private key, so old rows in the sheet are ignored. Players must then join with the new game code.</p></div><button class="btn acc" id="yes">Yes, fresh game</button><button class="btn" id="no" style="margin-top:8px;background:rgba(255,255,255,.2)">Cancel</button>');o.querySelector('#yes').onclick=()=>{H().salt=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10).toUpperCase();H().entries={};H().wa={};H().lock=false;save();o.remove();render();toast('New key created. Share the new game code.');};o.querySelector('#no').onclick=()=>o.remove();};
+ACT.sync=async()=>{await syncSheet(false);render();};
+ACT.toggleauto=()=>{UI.auto=UI.auto===false;render();};
+setInterval(async()=>{
+  if(S.role!=='host'||!HOSTOK||S.host.tab!=='scores'||!H().url||UI.auto===false)return;
+  const ta=document.getElementById('paste');if(ta&&ta.value)return;
+  const before=entryCount();await syncSheet(true);if(entryCount()!==before)render();
+},15000);
+
 /* ---- host actions ---- */
 ACT.savesetup=()=>{H().fams=($('#fams').value||'').split('\n').map(norm).filter(Boolean);H().lock=$('#lock').checked;save();toast('Saved');render();};
 ACT.copycode=()=>{copy('🪙 *Kitty Wealth Quest* is live!\nOpen the game link, tap "I am a player", paste this Game Code and join:\n\n'+gameCode());};
-ACT.resethost=()=>{const o=overlay('<div class="body"><h2>Reset all host data?</h2><p class="mut">Families, scores and WhatsApp-mode progress will be cleared.</p></div><button class="btn red" id="yes">Yes, reset</button><button class="btn acc" id="no" style="margin-top:8px">Cancel</button>');o.querySelector('#yes').onclick=()=>{S.host={fams:Array.from({length:10},(_,i)=>'Family '+(i+1)),salt:'',lock:true,entries:{},wa:{},tab:'setup'};save();o.remove();render();};o.querySelector('#no').onclick=()=>o.remove();};
+ACT.resethost=()=>{const o=overlay('<div class="body"><h2>Reset all host data?</h2><p class="mut">Families, scores and WhatsApp-mode progress will be cleared.</p></div><button class="btn red" id="yes">Yes, reset</button><button class="btn acc" id="no" style="margin-top:8px">Cancel</button>');o.querySelector('#yes').onclick=()=>{S.host=defHost();save();o.remove();render();};o.querySelector('#no').onclick=()=>o.remove();};
 ACT.msgopen=t=>copy(openMsg(+t.dataset.r));
 ACT.msgreveal=t=>copy(revealMsg(+t.dataset.r));
 ACT.bigreveal=t=>bigReveal(+t.dataset.r);
@@ -798,16 +861,68 @@ ACT.waresolve=()=>{const r=UI.waRound||1;const res=resolveWA(r,($('#wapaste')||{
 ACT.copyresults=()=>copy(resultsMsg(UI.waRound||1));
 document.addEventListener('change',e=>{if(e.target.id==='waround'){UI.waRound=+e.target.value;render();}});
 
+
+/* ---- host PIN gate (client-side deterrent) ---- */
+const PIN_HASH="80edc3e73ab1c5e077204b857ff3df6f8501b5733768e05cc9f9bd3be36e9571";
+function sha256(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=unescape(encodeURIComponent(str)),n=b.length,w=[];
+  for(let i=0;i<n;i++)w[i>>2]|=b.charCodeAt(i)<<(24-(i%4)*8);
+  w[n>>2]|=0x80<<(24-(n%4)*8);const L=(((n+8)>>6)+1)*16;w[L-1]=n*8;
+  let H0=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const rr=(x,c)=>(x>>>c)|(x<<(32-c));
+  for(let o=0;o<L;o+=16){const a=w.slice(o,o+16);for(let i=16;i<64;i++){const s0=rr(a[i-15]|0,7)^rr(a[i-15]|0,18)^((a[i-15]|0)>>>3),s1=rr(a[i-2]|0,17)^rr(a[i-2]|0,19)^((a[i-2]|0)>>>10);a[i]=((a[i-16]|0)+s0+(a[i-7]|0)+s1)|0;}
+    let [A,B,C,D,E,F,G,Hh]=H0;
+    for(let i=0;i<64;i++){const S1=rr(E,6)^rr(E,11)^rr(E,25),ch=(E&F)^(~E&G),t1=(Hh+S1+ch+K[i]+(a[i]|0))|0,S0=rr(A,2)^rr(A,13)^rr(A,22),mj=(A&B)^(A&C)^(B&C),t2=(S0+mj)|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;}
+    H0=[H0[0]+A|0,H0[1]+B|0,H0[2]+C|0,H0[3]+D|0,H0[4]+E|0,H0[5]+F|0,H0[6]+G|0,H0[7]+Hh|0];}
+  return H0.map(x=>('00000000'+(x>>>0).toString(16)).slice(-8)).join('');
+}
+let HOSTOK=false;try{HOSTOK=sessionStorage.getItem('kwq_h')==='1';}catch(e){}
+let PIN_FAILS=0;
+function lockUntil(){try{return +localStorage.getItem('kwq_lk')||0;}catch(e){return 0;}}
+function pinView(){
+  return '<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div><div class="card c" style="padding:24px 14px"><div style="font-size:44px">🔐</div><h2>Host access</h2><p class="mut sm">Enter the 6-digit host code</p>'+
+   '<div class="otp" id="otp">'+[0,1,2,3,4,5].map(i=>'<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="'+(i?'off':'one-time-code')+'" data-otp="'+i+'" aria-label="Digit '+(i+1)+'">').join('')+'</div>'+
+   '<div id="otpmsg" class="sm" style="min-height:20px"></div><button class="btn" data-act="pinok">Unlock</button><button class="btn ghost" style="margin-top:8px" data-act="home">← Back</button></div>';
+}
+function otpBoxes(){return Array.prototype.slice.call(document.querySelectorAll('[data-otp]'));}
+function otpMsg(t,bad){const m=document.getElementById('otpmsg');if(m){m.textContent=t;m.style.color=bad?'#c92a2a':'#6b6f8d';}}
+function pinSubmit(){
+  const bx=otpBoxes();const v=bx.map(x=>x.value).join('');
+  const lk=lockUntil()-Date.now();if(lk>0){otpMsg('Too many tries. Wait '+Math.ceil(lk/1000)+'s.',true);return;}
+  if(v.length<6){otpMsg('Enter all 6 digits',true);return;}
+  if(sha256('kwq|'+v)===PIN_HASH){HOSTOK=true;PIN_FAILS=0;try{sessionStorage.setItem('kwq_h','1');}catch(e){}render();return;}
+  PIN_FAILS++;const o=document.getElementById('otp');o.className='otp bad';setTimeout(()=>{o.className='otp';},450);
+  bx.forEach(x=>x.value='');bx[0].focus();
+  if(PIN_FAILS>=5){try{localStorage.setItem('kwq_lk',String(Date.now()+30000));}catch(e){}PIN_FAILS=0;otpMsg('Too many wrong tries. Locked for 30 seconds.',true);}
+  else otpMsg('Wrong code. Try again.',true);
+}
+ACT.pinok=()=>pinSubmit();
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;
+  t.value=t.value.replace(/\D/g,'').slice(-1);const bx=otpBoxes(),i=+t.dataset.otp;
+  if(t.value&&i<5)bx[i+1].focus();if(bx.every(x=>x.value))pinSubmit();});
+document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;const bx=otpBoxes(),i=+t.dataset.otp;
+  if(e.key==='Backspace'&&!t.value&&i>0){bx[i-1].value='';bx[i-1].focus();}
+  else if(e.key==='ArrowLeft'&&i>0)bx[i-1].focus();else if(e.key==='ArrowRight'&&i<5)bx[i+1].focus();else if(e.key==='Enter')pinSubmit();});
+document.addEventListener('paste',e=>{const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;
+  const d=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();
+  otpBoxes().forEach((x,i)=>x.value=d[i]||'');if(d.length===6)pinSubmit();else otpBoxes()[Math.min(d.length,5)].focus();});
+
+
 /* ---- render ---- */
+let _lastTab='';
 function render(){
   const app=$('#app');let h='';
+  if(S.role==='host'&&HOSTOK&&S.host.tab==='scores'&&_lastTab!=='scores'&&S.host.url){setTimeout(()=>{const b=entryCount();syncSheet(true).then(()=>{if(entryCount()!==b)render();});},50);}
+  _lastTab=(S.role==='host'&&HOSTOK)?S.host.tab:'';
   if(S.role==='home')h=homeView();
+  else if(S.role==='host'&&!HOSTOK){h=pinView();}
   else if(S.role==='host'){const t=S.host.tab;h=t==='setup'?setupView():t==='rounds'?roundsView():t==='scores'?scoresView():t==='wa'?waView():guideView();}
   else{
     if(!S.p)h='<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div>'+joinView();
     else h=UI.tab==='rules'?rulesView():UI.tab==='me'?meView():playView();
   }
-  app.innerHTML=h;nav();
+  app.innerHTML=h;if(S.role==='host'&&!HOSTOK){$('#nav').style.display='none';const f=document.querySelector('[data-otp="0"]');if(f)try{f.focus();}catch(e){}}else nav();
   if(S.role==='player'&&S.p&&UI.tab==='play'&&S.p.phase==='play'&&S.p.st.r<8&&document.getElementById('meters'))liveDecision();
 }
 render();
