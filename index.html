@@ -113,6 +113,13 @@ input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px!impo
 .otp.bad input{border-color:var(--red);animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #nojs{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#241a63;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif}
+.jr{display:flex;justify-content:space-between;gap:2px;margin:0 0 12px}.jn{flex:1;text-align:center}
+.jn span{display:block;width:32px;height:32px;line-height:32px;margin:0 auto;border-radius:50%;background:#e6dfcf;font-size:15px}
+.jn.done span{background:var(--grn);color:#fff;font-weight:800}.jn.cur span{background:var(--acc);box-shadow:0 0 0 3px #fff1c9}
+.jn i{font-style:normal;font-size:10px;color:var(--mut)}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e03131;margin-right:6px;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.me td{background:#fff8dc;font-weight:800}
 </style>
 </head>
 <body>
@@ -385,7 +392,7 @@ function load(){try{const t=window.localStorage.getItem('kwq1');if(t)return JSON
 function save(){try{localStorage.setItem('kwq1',JSON.stringify(S));}catch(e){}MEM=JSON.parse(JSON.stringify(S));}
 const DEFAULT_URL="https://script.google.com/macros/s/AKfycbzSaj93Lkc6VyMDFY--ZFX4faWbFp2VTM0YG4qjY3w04MbwSbSj-Wj5xPhsLPaE2nut/exec";
 const DEFAULT_KEY="KITTY";
-function defHost(){return {fams:[],salt:DEFAULT_KEY,lock:false,entries:{},wa:{},tab:'scores',url:DEFAULT_URL};}
+function defHost(){return {fams:[],salt:DEFAULT_KEY,lock:false,entries:{},wa:{},tab:'live',url:DEFAULT_URL,ctrl:null,status:[]};}
 let S=null;try{S=load();}catch(e){S=null;}
 if(!S||typeof S!=='object')S=null;
 S=S||{role:'home',cfg:null,p:null,host:defHost(),tab:'play'};
@@ -472,13 +479,13 @@ function previewFor(st,r){
 function nav(){
   const n=$('#nav');
   if(S.role==='home'){n.style.display='none';return;}n.style.display='flex';
-  const items=S.role==='host'?[['setup','🛠️','Setup'],['rounds','🎬','Rounds'],['scores','🏆','Scores'],['wa','💬','WhatsApp'],['guide','📘','Guide']]:[['play','🎮','Play'],['rules','📖','Rules'],['me','📊','My Journey']];
-  const cur=S.role==='host'?S.host.tab:UI.tab;
+  const items=S.role==='host'?[['live','🎬','Live'],['scores','🏆','Scores'],['setup','🛠️','Setup'],['wa','💬','WhatsApp'],['guide','📘','Guide']]:[['play','🎮','Play'],['board','🏆','Board'],['me','📊','Journey'],['rules','📖','Rules']];
+  const cur=S.role==='host'?(S.host.tab==='rounds'?'live':S.host.tab):UI.tab;
   n.innerHTML=items.map(i=>'<button data-nav="'+i[0]+'" class="'+(cur===i[0]?'on':'')+'"><b>'+i[1]+'</b>'+i[2]+'</button>').join('')+'<button data-act="home"><b>🏠</b>Exit</button>';
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-nav],[data-act],[data-opt],[data-pre]');if(!t)return;
-  if(t.dataset.nav){if(S.role==='host')S.host.tab=t.dataset.nav;else UI.tab=t.dataset.nav;save();render();scTop();return;}
+  if(t.dataset.nav){if(S.role==='host')S.host.tab=t.dataset.nav;else UI.tab=t.dataset.nav;save();render();scTop();if(S.role!=='host'&&t.dataset.nav==='board'&&S.cfg&&S.cfg.u)fetchCtrl(true).then(render);return;}
   if(t.dataset.opt){UI.card=t.dataset.opt;render();return;}
   if(t.dataset.pre){applyPreset(t.dataset.pre);return;}
   const f=ACT[t.dataset.act];if(f)f(t);
@@ -487,6 +494,57 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.sl){setAlloc(t.dataset.sl,+t.value);liveDecision();}
 });
+
+/* ----- live control: the host's round/phase reaches every phone through the sheet ----- */
+const LIVE={ctrl:null,ok:false};/* ok: false=not asked yet, null=asking, true=known */
+/* no host state yet but the sheet answers => everyone waits in the lobby; unreachable sheet => free-play */
+function getCtrl(){return LIVE.ctrl||(LIVE.reach?{live:true,round:0,phase:'lobby',lb:true}:null);}
+const liveOn=()=>{const c=getCtrl();return !!(c&&c.live);};
+function canOpen(r){if(!liveOn())return true;const c=getCtrl();return c.round>r||(c.round===r&&c.phase!=='lobby');}
+function canReveal(r){if(!liveOn())return true;const c=getCtrl();return c.round>r||(c.round===r&&(c.phase==='reveal'||c.phase==='final'));}
+function ctrlUrl(extra){const b=S.cfg.u;return b+(b.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(S.cfg.s)+(extra||'')+'&t='+Date.now();}
+async function fetchCtrl(full){
+  if(!S.cfg||!S.cfg.u){LIVE.ok=true;return;}
+  let t;try{const ac=new AbortController();t=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch(ctrlUrl(full?'&full=1':''),{signal:ac.signal});const j=await r.json();
+    if(j&&j.ok){LIVE.ctrl=j.ctrl||null;LIVE.reach=true;if(j.players)UI.pb=j.players;}}catch(e){}
+  clearTimeout(t);LIVE.ok=true;
+}
+function postStatus(state,r){const p=S.p;if(!p||!S.cfg||!S.cfg.u)return;
+  try{fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status',key:S.cfg.s,f:p.fam,n:p.name,r:r,state:state})}).catch(()=>{});}catch(e){}}
+let POLLING=false;
+async function pollCtrl(){
+  if(POLLING||S.role!=='player'||!S.p||!S.cfg||!S.cfg.u)return;
+  const board=UI.tab==='board';if(!(UI.waiting||S.p.phase==='locked'||board))return;
+  POLLING=true;
+  try{await fetchCtrl(board);const p=S.p,rr=p.st.r+1;
+    if(p.phase==='locked'&&canReveal(rr)){doReveal();render();scTop();}
+    else if(UI.waiting&&canOpen(rr))render();
+    else if(board)render();
+  }catch(e){}
+  POLLING=false;
+}
+setInterval(pollCtrl,6000);
+const TIPS=['Rule of thumb: keep about 6 months of expenses in liquid cash. It is what stops a bad month from becoming a bad decade.','Inflation is a silent tax. ₹100 today buys only about ₹78 of goods after 5 years at 5% inflation.','A 20% fall needs a 25% rise just to get back to even. Patience is part of the maths.','Money you need in under 3 years should not depend on the market\'s mood.','The best investors are not the smartest. They are the ones who panic the least.','Compounding: ₹1 lakh at 12% becomes about ₹9.6 lakh in 20 years. Time does the heavy lifting.'];
+function waitView(r){
+  const R=ROUNDS[r-1],tip=TIPS[Math.floor(Date.now()/10000)%TIPS.length];
+  return '<div class="card c pop"><div style="font-size:50px">'+(r===1?'🎬':R.emoji)+'</div><h2>'+(r===1?'Get ready!':'Year '+r+' is next')+'</h2><p class="mut" style="margin:6px 0"><span class="live"></span>Waiting for the host to open <b>Round '+r+'</b>.<br>This screen moves on by itself.</p></div>'+
+  '<div class="lesson"><b>💡 While you wait</b><p>'+esc(tip)+'</p></div><div style="height:12px"></div>'+portfolioCard(S.p.st)+goalsCard(S.p.st);
+}
+function pboardView(){
+  const p=S.p;let h=topBar(p);
+  if(getCtrl()&&getCtrl().lb===false)return h+'<div class="card c mut">🙈 The host has hidden the leaderboard for now.</div>';
+  const ent={};(UI.pb||[]).forEach(x=>{const k=fkey(x.f)+'|'+fkey(x.n);(ent[k]=ent[k]||{})[x.r]=x;});
+  const R=maxRoundIn(ent);
+  if(!R)return h+'<div class="card c mut">No scores yet. Finish a round and check back! 🏁</div>';
+  const fb=famBoard(R,ent,[]).filter(f=>f.n>0),mine=fkey(p.fam);
+  const pos=fb.findIndex(f=>fkey(f.name)===mine)+1;
+  h+='<div class="card hero c"><div class="mut">After round '+R+'</div><div class="big">'+(pos?'#'+pos:'-')+'</div><div class="mut">'+esc(p.fam)+' of '+fb.length+' families</div></div>';
+  h+='<div class="card"><h3>Family leaderboard</h3><table><tr><th>#</th><th>Family</th><th class="n">Score</th></tr>'+fb.map((f,i)=>'<tr class="'+(fkey(f.name)===mine?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td class="n">'+f.sc+'</td></tr>').join('')+'</table></div>';
+  const ind=playersAt(R,ent).slice().sort((a,b)=>b.sc-a.sc);
+  h+='<div class="card"><h3>Top individuals</h3><table>'+ind.slice(0,5).map((x,i)=>'<tr class="'+(fkey(x.n)===fkey(p.name)&&fkey(x.f)===mine?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(x.n)+' <span class="xs mut">'+esc(x.f)+'</span></td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
+  return h+'<p class="xs mut c">Updates every few seconds.</p>';
+}
 
 /* ----- player: join ----- */
 function homeView(){
@@ -506,10 +564,11 @@ function joinView(){
 function newPlayer(fam,name){return {fam,name,st:newState(name),phase:'play',pend:null,rep:null,openedFor:0};}
 
 /* ----- player: main play view ----- */
+function journey(st){return '<div class="jr">'+ROUNDS.map((R,i)=>{const c=i<st.r?'done':(i===st.r?'cur':'');return '<div class="jn '+c+'"><span>'+(i<st.r?'✓':R.emoji)+'</span><i>'+(i+1)+'</i></div>';}).join('')+'</div>';}
 function topBar(p){
   const sc=scoreOf(p.st);
   return '<div class="top"><div><div class="brand">🪙 Kitty Wealth Quest</div><div class="xs mut">'+esc(p.fam)+' · '+esc(p.name)+'</div></div><span class="pill">Score '+sc.sc+'</span></div>'+
-   '<div class="prog">'+Array.from({length:8},(_,i)=>'<i class="'+(i<p.st.r?'on':(i===p.st.r?'cur':''))+'"></i>').join('')+'</div>';
+   journey(p.st);
 }
 function portfolioCard(st,h){
   h=h||st.h;const T=total(h)||1;
@@ -528,11 +587,14 @@ function goalsCard(st){
   return '<div class="card"><h3 style="margin-bottom:4px">Family goals</h3>'+rows+'</div>';
 }
 function playView(){
-  const p=S.p,st=p.st;let h=topBar(p);
+  const p=S.p,st=p.st;let h=topBar(p);UI.waiting=false;
   if(p.phase==='result'&&p.rep)return h+resultView(p);
   if(st.r>=8&&p.phase!=='locked')return h+finalView(p);
   const r=st.r+1,R=ROUNDS[r-1];
   if(p.phase==='locked')return h+lockedView(p,r);
+  if(LIVE.ok===false){LIVE.ok=null;fetchCtrl().then(render);UI.waiting=true;return h+'<div class="card c mut">Connecting to the host…</div>';}
+  if(LIVE.ok===null){UI.waiting=true;return h+'<div class="card c mut">Connecting to the host…</div>';}
+  if(liveOn()&&!canOpen(r)){UI.waiting=true;return h+waitView(r);}
   if(S.cfg&&S.cfg.l&&p.openedFor!==r){
     return h+'<div class="card c"><div style="font-size:44px">'+R.emoji+'</div><h2>Round '+r+' · '+R.year+'</h2><p class="mut">Waiting for the host to open this round.<br>Enter the round key the host announces.</p><input type="text" id="okey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="openround">Open round '+r+'</button></div>'+portfolioCard(st)+goalsCard(st);
   }
@@ -572,7 +634,7 @@ function lockedView(p,r){
   return '<div class="card c"><div style="font-size:44px">🔒</div><h2>Choices locked</h2><p class="mut">'+R.emoji+' '+esc(R.title)+'</p>'+
    '<div class="bar" style="margin:10px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+a[k]+'%"></i>').join('')+'</div>'+
    '<div class="sm">'+BK.map(k=>BEMO[k]+' '+a[k]+'%').join(' · ')+'</div></div>'+
-   (S.cfg&&S.cfg.l?'<div class="card c"><p class="mut">Wait for the host to reveal the market.<br>Enter the reveal key.</p><input type="text" id="rkey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="reveal">Reveal the year</button></div>':'<button class="btn acc" data-act="reveal">🎬 Reveal the year</button>');
+   (S.cfg&&S.cfg.l?'<div class="card c"><p class="mut">Wait for the host to reveal the market.<br>Enter the reveal key.</p><input type="text" id="rkey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="reveal">Reveal the year</button></div>':(liveOn()&&!canReveal(r)?'<div class="card c"><p class="mut"><span class="live"></span>Locked in! Waiting for the host to reveal the market.<br>It will appear automatically.</p></div>':'<button class="btn acc" data-act="reveal">🎬 Reveal the year</button>'));
 }
 function resultView(p){
   const rep=p.rep,r=rep.r,R=ROUNDS[r-1],st=p.st,sc=scoreOf(st);
@@ -655,12 +717,13 @@ ACT.applycode=()=>{const v=($('#gc')||{}).value||'';try{const c=b64d(v.trim());i
 ACT.join=()=>{const fam=norm(($('#fam')||{}).value),name=norm(($('#pname')||{}).value);if(!fam||!name){toast('Please add family and name');return;}
   S.p=newPlayer(fam,name);UI.alloc=null;UI.lastRound=null;save();render();};
 ACT.openround=()=>{const r=S.p.st.r+1;const k=(($('#okey')||{}).value||'').trim();if(k===roundKey(S.cfg.s,r,'O')){S.p.openedFor=r;save();render();}else toast('Wrong key. Ask the host.');};
-ACT.lock=()=>{const p=S.p,r=p.st.r+1;p.pend={alloc:{...UI.alloc},card:UI.card};p.phase='locked';save();render();scTop();};
+ACT.lock=()=>{const p=S.p,r=p.st.r+1;p.pend={alloc:{...UI.alloc},card:UI.card};p.phase='locked';save();render();scTop();postStatus('locked',r);};
 ACT.reveal=()=>{const p=S.p,r=p.st.r+1;if(S.cfg&&S.cfg.l){const k=(($('#rkey')||{}).value||'').trim();if(k!==roundKey(S.cfg.s,r,'R')){toast('Wrong key. Wait for the host.');return;}}
-  const res=playRound(p.st,p.pend.alloc,p.pend.card);p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;
+  doReveal();render();scTop();};
+function doReveal(){const p=S.p;const res=playRound(p.st,p.pend.alloc,p.pend.card);p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;
   if(S.cfg&&S.cfg.u){p.outbox=(p.outbox||[]).filter(x=>x.r!==res.rep.r);p.outbox.push(mkPayload(p.fam,p.name,p.st));}
-  save();render();scTop();flushOutbox();};
-ACT.next=()=>{flushOutbox();S.p.phase='play';S.p.rep=null;UI.lastRound=null;save();render();scTop();};
+  save();flushOutbox();postStatus('done',res.rep.r);}
+ACT.next=()=>{flushOutbox();S.p.phase='play';S.p.rep=null;UI.lastRound=null;save();LIVE.ok=false;render();scTop();};
 ACT.sharescore=()=>{const p=S.p;copy(shareText(mkPayload(p.fam,p.name,p.st)));};
 ACT.again=()=>{const p=S.p;S.p=newPlayer(p.fam,p.name);UI.lastRound=null;save();render();};
 
@@ -674,13 +737,14 @@ let _bots=null;function bots(){if(!_bots)_bots=botScores();return _bots;}
 
 /* ---- board data ---- */
 function maxRound(){let m=0;Object.values(H().entries).forEach(e=>Object.keys(e).forEach(r=>m=Math.max(m,+r)));return m;}
-function playersAt(R){
-  const out=[];Object.values(H().entries).forEach(e=>{const rs=Object.keys(e).map(Number).filter(r=>r<=R).sort((a,b)=>b-a);if(rs.length)out.push(e[rs[0]]);});return out;
+function maxRoundIn(ent){let m=0;Object.values(ent).forEach(e=>Object.keys(e).forEach(r=>m=Math.max(m,+r)));return m;}
+function playersAt(R,ent){ent=ent||H().entries;
+  const out=[];Object.values(ent).forEach(e=>{const rs=Object.keys(e).map(Number).filter(r=>r<=R).sort((a,b)=>b-a);if(rs.length)out.push(e[rs[0]]);});return out;
 }
-function famBoard(R){
+function famBoard(R,ent,fams){
   const map={};
-  (H().fams||[]).forEach(f=>{if(norm(f))map[fkey(f)]={name:norm(f),m:[]};});
-  playersAt(R).forEach(p=>{const k=fkey(p.f);(map[k]||(map[k]={name:p.f,m:[]})).m.push(p);});
+  (fams||H().fams||[]).forEach(f=>{if(norm(f))map[fkey(f)]={name:norm(f),m:[]};});
+  playersAt(R,ent).forEach(p=>{const k=fkey(p.f);(map[k]||(map[k]={name:p.f,m:[]})).m.push(p);});
   return Object.values(map).map(f=>{const n=f.m.length;const avg=x=>n?Math.round(f.m.reduce((s,p)=>s+p[x],0)/n*10)/10:0;return {name:f.name,m:f.m,n,sc:avg('sc'),gs:avg('gs'),ws:avg('ws'),rs:avg('rs'),nw:n?Math.round(f.m.reduce((s,p)=>s+p.nw,0)/n):0};}).sort((a,b)=>(b.n>0)-(a.n>0)||b.sc-a.sc);
 }
 function botRows(R){if(!R)return [];return bots().map(b=>{const x=b.runs[R-1];return {bot:true,name:b.bot.emoji+' '+b.bot.name,sc:x.sc.sc,gs:x.sc.gs,ws:x.sc.ws,rs:x.sc.rs,nw:Math.round(x.nw)};});}
@@ -688,7 +752,7 @@ function botRows(R){if(!R)return [];return bots().map(b=>{const x=b.runs[R-1];re
 function sheetCard(){
   const hh=H();if(!hh.url)return '<div class="card sm">☁️ <b>Google Sheet not linked.</b> Add the Web App URL in the 🛠️ Setup tab to receive scores automatically.</div>';
   const t=hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never';
-  return '<div class="card"><div class="row sp"><b>☁️ Google Sheet</b><span class="xs mut">Last sync: '+t+'</span></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="sync">🔄 Sync from sheet</button><button class="btn ghost sm" data-act="toggleauto">Auto-refresh: '+(UI.auto===false?'OFF':'ON (15s)')+'</button></div></div>';
+  return '<div class="card"><div class="row sp"><b>☁️ Google Sheet</b><span class="xs mut">Last sync: '+t+'</span></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="sync">🔄 Sync from sheet</button><button class="btn ghost sm" data-act="toggleauto">Auto-refresh: '+(UI.auto===false?'OFF':'ON (5s)')+'</button></div></div>';
 }
 function scoresView(){
   const R=UI.round||maxRound(),mr=maxRound();const hh=H();
@@ -827,8 +891,9 @@ async function syncSheet(silent){
   const u=H().url;if(!u){if(!silent)toast('Add the Web App URL in Setup first');return -1;}
   ensureSalt();
   try{
-    const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(H().salt)+'&t='+Date.now());
+    const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(H().salt)+'&full=1&t='+Date.now());
     const j=await r.json();if(!j||!j.ok)throw new Error('bad');
+    if(j.ctrl)H().ctrl=j.ctrl;H().status=j.status||[];
     let n=0;(j.players||[]).forEach(p=>{if(p&&p.v===1&&p.k===hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000){addEntry(p);n++;}});
     H().lastSync=Date.now();save();if(!silent)toast('Synced: '+n+' score'+(n===1?'':'s')+' from the sheet');return n;
   }catch(e){if(!silent)toast('Could not read the sheet. Check the URL / deployment.');return -1;}
@@ -840,10 +905,54 @@ ACT.newgame=()=>{const o=overlay('<div class="body"><h2>Start a fresh game?</h2>
 ACT.sync=async()=>{await syncSheet(false);render();};
 ACT.toggleauto=()=>{UI.auto=UI.auto===false;render();};
 setInterval(async()=>{
-  if(S.role!=='host'||!HOSTOK||S.host.tab!=='scores'||!H().url||UI.auto===false)return;
+  if(S.role!=='host'||!HOSTOK||['scores','live'].indexOf(S.host.tab)<0||!H().url||UI.auto===false)return;
   const ta=document.getElementById('paste');if(ta&&ta.value)return;
   const before=entryCount();await syncSheet(true);if(entryCount()!==before)render();
-},15000);
+},5000);
+
+
+/* ---- host: LIVE control panel ---- */
+function playerSet(){const m={};Object.keys(H().entries).forEach(k=>{const e=H().entries[k],r=Object.keys(e);const p=e[r[0]];m[k]={f:p.f,n:p.n,max:Math.max.apply(null,r.map(Number)),locked:0};});
+  (H().status||[]).forEach(s=>{const k=fkey(s.f)+'|'+fkey(s.n);(m[k]=m[k]||{f:s.f,n:s.n,max:0,locked:0});m[k].st=s;});return m;}
+async function setCtrl(patch){
+  const hh=H();ensureSalt();
+  const c=Object.assign({live:true,round:0,phase:'lobby',lb:true},hh.ctrl||{},patch,{ts:Date.now()});hh.ctrl=c;save();render();
+  try{await fetch(hh.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ctrl',key:hh.salt,hk:PIN_HASH,ctrl:c})});toast('Sent to every phone ✓');}
+  catch(e){toast('Could not reach the sheet');}
+}
+function nextStep(c){
+  const r=c.round,ph=c.phase;
+  if(!c.live||r===0||ph==='lobby')return {label:'▶ Start game: open Round 1',patch:{live:true,round:1,phase:'open'}};
+  if(ph==='open')return {label:'🎬 Reveal Round '+r+' to everyone',patch:{phase:'reveal'}};
+  if(ph==='reveal'&&r<8)return {label:'➡ Open Round '+(r+1)+': '+ROUNDS[r].title,patch:{round:r+1,phase:'open'}};
+  if(ph==='reveal'&&r>=8)return {label:'🎉 Game over: show the Grand Finale',patch:{phase:'final'},finale:true};
+  return {label:'🎉 Replay the Grand Finale',patch:{},finale:true};
+}
+function liveView(){
+  const hh=H(),c=hh.ctrl||{live:true,round:0,phase:'lobby',lb:true},r=c.round||0,ph=c.phase,ps=playerSet();
+  const keys=Object.keys(ps),joined=keys.length;
+  let locked=0,done=0;const waitingNames=[];
+  keys.forEach(k=>{const p=ps[k];const isDone=p.max>=r&&r>0,isLocked=isDone||(p.st&&+p.st.r===r&&(p.st.state==='locked'||p.st.state==='done'));
+    if(isDone)done++;if(isLocked)locked++;else if(r>0)waitingNames.push(p.n+' ('+p.f+')');});
+  const R=r>0?ROUNDS[r-1]:null,nx=nextStep(c);
+  const phaseTxt=!c.live?'Free-play (players move at their own pace)':r===0?'Lobby: waiting to start':ph==='open'?'Round '+r+' is OPEN for decisions':ph==='reveal'?'Round '+r+' REVEALED':'Game finished';
+  let h='<div class="top"><div class="brand">🎬 Live control</div><span class="pill '+(c.live?'g':'y')+'">'+(c.live?'LIVE':'Free-play')+'</span></div>';
+  h+='<div class="card hero"><div class="xs mut">'+phaseTxt+'</div>'+(R?'<h2 style="margin-top:4px">'+R.emoji+' Round '+r+' · '+esc(R.title)+'</h2><p style="margin:6px 0 0">'+esc(R.brief)+'</p>':'<h2 style="margin-top:4px">Ready when you are 🎙️</h2><p style="margin:6px 0 0">Share the game link in the group. When everyone has joined, start the game.</p>')+'</div>';
+  h+='<div class="card"><div class="grid2 c"><div><div class="xs mut">Joined</div><div class="big">'+joined+'</div></div><div><div class="xs mut">'+(ph==='open'?'Locked in':'Finished round')+'</div><div class="big">'+(r>0?(ph==='open'?locked:done):'-')+'<span class="mut" style="font-size:16px">/'+joined+'</span></div></div></div>'+
+     (r>0&&ph==='open'&&waitingNames.length?'<div class="xs mut" style="margin-top:8px">Still deciding: '+esc(waitingNames.slice(0,8).join(', '))+(waitingNames.length>8?' +'+(waitingNames.length-8)+' more':'')+'</div>':'')+
+     '<button class="btn" style="margin-top:12px" data-act="hnext">'+esc(nx.label)+'</button>'+
+     '<div class="row wrap" style="margin-top:8px"><button class="btn ghost sm" data-act="hback">↩ Undo last step</button>'+(r>0?'<button class="btn sec sm" data-act="bigreveal" data-r="'+r+'">📺 Big screen</button>':'')+'<button class="btn sec sm" data-act="sync">🔄 Refresh</button></div></div>';
+  if(R&&ph!=='open')h+='<div class="card"><h3>🗣️ Talking points</h3><p class="sm">• '+esc(R.talk[0])+'</p><p class="sm">• '+esc(R.talk[1])+'</p><div class="chip p">'+esc(R.headline)+'</div></div>';
+  if(R&&ph==='open')h+='<div class="card sm"><b>Say this:</b> "'+esc(R.hint)+'" Then give everyone a minute to argue as couples. 😄</div>';
+  h+='<div class="card"><h3>Options</h3><div class="row wrap"><button class="btn sec sm" data-act="copyinvite">📣 Copy invite message</button><button class="btn sec sm" data-act="toggleboard">Leaderboard for players: '+(c.lb===false?'HIDDEN':'SHOWN')+'</button><button class="btn ghost sm" data-act="togglelive">'+(c.live?'Switch to free-play':'Go live')+'</button></div>'+
+     '<p class="xs mut" style="margin:8px 0 0">Last sync: '+(hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never')+'. This screen refreshes by itself every 5 seconds.</p></div>';
+  return h;
+}
+ACT.hnext=()=>{const c=H().ctrl||{live:true,round:0,phase:'lobby'};const n=nextStep(c);if(n.finale){setCtrl(n.patch);syncSheet(true).then(()=>finale());return;}setCtrl(n.patch);};
+ACT.hback=()=>{const c=H().ctrl;if(!c||!c.live)return;if(c.phase==='reveal')setCtrl({phase:'open'});else if(c.phase==='open'&&c.round>1)setCtrl({round:c.round-1,phase:'reveal'});else if(c.phase==='open'&&c.round===1)setCtrl({round:0,phase:'lobby'});else if(c.phase==='final')setCtrl({phase:'reveal'});};
+ACT.toggleboard=()=>{const c=H().ctrl||{};setCtrl({lb:c.lb===false});};
+ACT.togglelive=()=>{const c=H().ctrl||{live:true};setCtrl({live:!c.live});};
+ACT.copyinvite=()=>{const url=location.href.split('#')[0].split('?')[0];copy('🪙 *Kitty Wealth Quest* is ready!\nOpen: '+url+'\nTap "I am a player", enter your *family name* and *your name*. Both partners use the same family name, then play on your own phones or together.\nWe start in a few minutes!');};
 
 /* ---- host actions ---- */
 ACT.savesetup=()=>{H().fams=($('#fams').value||'').split('\n').map(norm).filter(Boolean);H().lock=$('#lock').checked;save();toast('Saved');render();};
@@ -913,14 +1022,14 @@ document.addEventListener('paste',e=>{const t=e.target;if(!t.dataset||t.dataset.
 let _lastTab='';
 function render(){
   const app=$('#app');let h='';
-  if(S.role==='host'&&HOSTOK&&S.host.tab==='scores'&&_lastTab!=='scores'&&S.host.url){setTimeout(()=>{const b=entryCount();syncSheet(true).then(()=>{if(entryCount()!==b)render();});},50);}
+  if(S.role==='host'&&HOSTOK&&(S.host.tab==='scores'||S.host.tab==='live')&&_lastTab!==S.host.tab&&S.host.url){setTimeout(()=>{const b=entryCount();syncSheet(true).then(()=>{if(entryCount()!==b)render();});},50);}
   _lastTab=(S.role==='host'&&HOSTOK)?S.host.tab:'';
   if(S.role==='home')h=homeView();
   else if(S.role==='host'&&!HOSTOK){h=pinView();}
-  else if(S.role==='host'){const t=S.host.tab;h=t==='setup'?setupView():t==='rounds'?roundsView():t==='scores'?scoresView():t==='wa'?waView():guideView();}
+  else if(S.role==='host'){const t=S.host.tab==='rounds'?'live':S.host.tab;h=t==='live'?liveView():t==='setup'?setupView():t==='scores'?scoresView():t==='wa'?waView():guideView();}
   else{
     if(!S.p)h='<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div>'+joinView();
-    else h=UI.tab==='rules'?rulesView():UI.tab==='me'?meView():playView();
+    else h=UI.tab==='rules'?rulesView():UI.tab==='me'?meView():UI.tab==='board'?pboardView():playView();
   }
   app.innerHTML=h;if(S.role==='host'&&!HOSTOK){$('#nav').style.display='none';const f=document.querySelector('[data-otp="0"]');if(f)try{f.focus();}catch(e){}}else nav();
   if(S.role==='player'&&S.p&&UI.tab==='play'&&S.p.phase==='play'&&S.p.st.r<8&&document.getElementById('meters'))liveDecision();
