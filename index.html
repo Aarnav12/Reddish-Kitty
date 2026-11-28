@@ -695,6 +695,16 @@ async function fetchCtrl(full){
       LIVE.ctrl=j.ctrl||null;LIVE.reach=true;if(j.players)UI.pb=j.players;}}catch(e){}
   LIVE.ok=true;
 }
+async function recheckActive(){
+  try{
+    const j=await getJSON('active=1',7000);
+    if(j&&j.ok&&j.gid&&S.cfg&&S.cfg.g&&j.gid!==S.cfg.g){
+      S.cfg.g=j.gid;DISC.redone=false;LIVE.ctrl=null;LIVE.reach=false;save();
+      try{pinBoxes().forEach(x=>{x.value='';x.classList.remove('filled');});}catch(e){}
+      UI.pinmsg='The host started a new game — enter the new code.';render();
+    }
+  }catch(e){}
+}
 function postStatus(state,r,detail){
   const p=S.p;if(!p||!S.cfg||!S.cfg.g)return;
   try{fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
@@ -727,7 +737,7 @@ let POLLING=false;
 async function pollCtrl(){
   if(POLLING||S.role!=='player'||!S.p||!S.cfg||!S.cfg.g)return;
   const p=S.p,board=UI.tab==='board';
-  if(!p.authed){POLLING=true;try{postStatus('pending',0,'Waiting for the host code');await fetchCtrl();}catch(e){}POLLING=false;return;}
+  if(!p.authed){POLLING=true;try{postStatus('pending',0,'Waiting for the host code');await fetchCtrl();await recheckActive();}catch(e){}POLLING=false;return;}
   if(!(UI.waiting||p.phase==='locked'||board))return;
   POLLING=true;
   try{await fetchCtrl(board);const rr=p.st.r+1;
@@ -775,12 +785,13 @@ function joinView(){
   /* step 2: the host's code */
   const p=S.p;
   return '<div class="card c"><div style="font-size:46px">🔐</div><h2>Waiting for the host\'s code</h2>'+
-   '<p class="mut sm" style="margin:6px 0 0">You are on the host\'s screen as<br><b>'+esc(p.name)+'</b> · '+esc(p.fam)+'</p>'+
+   '<p class="mut sm" style="margin:6px 0 0">You\'re joining as<br><b>'+esc(p.name)+'</b> · '+esc(p.fam)+'</p>'+
    '<p class="sm" style="margin:12px 0 0"><span class="live"></span>Type the 6-digit code the host reads out</p>'+
    '<div class="otp" id="otp">'+[0,1,2,3,4,5].map(i=>'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="'+(i?'off':'one-time-code')+'" data-pin="'+i+'" aria-label="Digit '+(i+1)+'">').join('')+'</div>'+
    '<div id="pinmsg" class="sm" style="min-height:22px">'+esc(UI.pinmsg||'')+'</div>'+
    '<button class="btn" data-act="pinenter">Enter the game</button>'+
-   '<button class="btn ghost sm" style="margin-top:10px" data-act="changename">← Change my name</button></div>';
+   '<button class="btn ghost sm" style="margin-top:10px" data-act="changename">← Change my name</button> '+
+   '<button class="btn ghost sm" style="margin-top:10px" data-act="findgame">🔄 Not working? Look again</button></div>';
 }
 function newPlayer(fam,name){return {fam,name,authed:false,st:newState(name),phase:'play',pend:null,rep:null};}
 
@@ -1119,6 +1130,7 @@ ACT.goplayer=()=>{S.role='player';save();render();};
 ACT.gohost=()=>{S.role='host';save();render();};
 ACT.home=()=>{S.role='home';HOSTOK=false;try{sessionStorage.removeItem('kwq_h');}catch(e){}save();render();};
 ACT.rediscover=()=>{DISC.done=false;DISC.none=false;DISC.err=false;render();discover();};
+ACT.findgame=()=>{S.cfg=null;DISC.done=false;DISC.none=false;DISC.err=false;LIVE.ctrl=null;LIVE.reach=false;save();render();discover();};
 ACT.changename=()=>{S.p=null;UI.pinmsg='';save();render();};
 ACT.join=()=>{
   const fam=norm(($('#fam')||{}).value),name=norm(($('#pname')||{}).value);
