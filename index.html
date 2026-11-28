@@ -4,131 +4,259 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kitty Wealth Quest</title>
-<meta name="theme-color" content="#5b3df5">
+<meta name="theme-color" content="#0b0b22">
+<meta name="description" content="A lighthearted personal-finance game for a kitty group: 8 rounds, 4 buckets, 3 family goals.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%AA%99%3C/text%3E%3C/svg%3E">
 <style>
-:root{--ink:#1f2340;--mut:#6b6f8d;--bg:#fbf6ec;--card:#fff;--line:#ece4d3;--pri:#5b3df5;--pri2:#ede9ff;--acc:#ffb400;--grn:#0ca678;--red:#e03131;--L:#2f9be8;--D:#7c6cf0;--E:#0ca678;--G:#f2a516;--r:16px}
+:root{
+  --ink:#f3f3ff; --mut:#a7aad4; --dim:#7e81ad;
+  --glass:rgba(255,255,255,.075); --glass2:rgba(255,255,255,.12); --line:rgba(255,255,255,.14);
+  --pri:#8b7bff; --pri-d:#6549f0; --pri-s:rgba(139,123,255,.18);
+  --acc:#ffc44d; --grn:#34e3a4; --red:#ff7b8a; --blue:#5ec8ff;
+  --L:#5ec8ff; --D:#a78bfa; --E:#34e3a4; --G:#ffc83d;
+  --r:18px; --sh:0 8px 32px rgba(5,4,25,.45);
+  --fs:15px;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-#app{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px 12px}
-h1,h2,h3{margin:0;line-height:1.2}
-h2{font-size:19px}h3{font-size:16px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 10px}
-.brand{font-weight:800;font-size:18px;letter-spacing:-.3px}
-.pill{background:var(--pri2);color:var(--pri);border-radius:99px;padding:4px 10px;font-weight:700;font-size:13px;white-space:nowrap}
-.pill.g{background:#d3f9e8;color:#087f5b}.pill.y{background:#fff1c9;color:#8a5a00}.pill.r{background:#ffe3e3;color:#c92a2a}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:0 1px 0 rgba(31,35,64,.04)}
-.card.hero{background:linear-gradient(135deg,#5b3df5,#8b5cf6);color:#fff;border:0}
-.card.hero .mut{color:#e5defe}
-.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.c{text-align:center}.b{font-weight:700}
+html,body{margin:0;min-height:100%}
+body{
+  background:#0b0b22; color:var(--ink);
+  font:var(--fs)/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  overflow-x:hidden; position:relative;
+}
+/* ---------- moving aurora background ---------- */
+#bg{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;z-index:-2;overflow:hidden;background:
+  radial-gradient(120% 90% at 50% -10%,#1d1748 0%,#0b0b22 60%)}
+#bg i{position:absolute;display:block;border-radius:50%;opacity:.5;will-change:transform}
+#bg i:nth-child(1){width:70vmax;height:70vmax;left:-25vmax;top:-20vmax;
+  background:radial-gradient(circle,rgba(101,73,240,.75),rgba(101,73,240,0) 62%);animation:dr1 34s ease-in-out infinite}
+#bg i:nth-child(2){width:62vmax;height:62vmax;right:-22vmax;top:12vmax;
+  background:radial-gradient(circle,rgba(52,227,164,.42),rgba(52,227,164,0) 62%);animation:dr2 44s ease-in-out infinite}
+#bg i:nth-child(3){width:58vmax;height:58vmax;left:5vmax;bottom:-26vmax;
+  background:radial-gradient(circle,rgba(255,150,80,.34),rgba(255,150,80,0) 62%);animation:dr3 38s ease-in-out infinite}
+#bg b{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:42px 42px;opacity:.5}
+@keyframes dr1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(14vmax,10vmax,0) scale(1.18)}}
+@keyframes dr2{0%,100%{transform:translate3d(0,0,0) scale(1.1)}50%{transform:translate3d(-13vmax,16vmax,0) scale(.9)}}
+@keyframes dr3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(12vmax,-14vmax,0) scale(1.2)}}
+
+#app{max-width:580px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 14px}
+h1,h2,h3{margin:0;line-height:1.22;letter-spacing:-.02em}
+h1{font-size:25px}h2{font-size:20px}h3{font-size:16.5px}
+.mut{color:var(--mut)}.dim{color:var(--dim)}.sm{font-size:13.5px}.xs{font-size:12px}
+.c{text-align:center}.b{font-weight:700}.n{text-align:right}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 12px}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.03em}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--mut);letter-spacing:0}
+
+/* ---------- glass ---------- */
+.card{
+  background:var(--glass); border:1px solid var(--line); border-radius:var(--r);
+  padding:16px; margin:0 0 12px; box-shadow:var(--sh);
+  -webkit-backdrop-filter:blur(16px) saturate(150%); backdrop-filter:blur(16px) saturate(150%);
+  position:relative; overflow:hidden;
+}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);opacity:.6}
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .card{background:rgba(28,26,66,.88)}
+}
+.card.hero{background:linear-gradient(135deg,rgba(139,123,255,.34),rgba(52,227,164,.16));border-color:rgba(255,255,255,.22)}
+.card.warm{background:linear-gradient(135deg,rgba(255,196,77,.2),rgba(255,123,138,.14))}
+.pill{background:var(--pri-s);color:#cfc6ff;border:1px solid rgba(139,123,255,.4);border-radius:99px;padding:5px 11px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.pill.g{background:rgba(52,227,164,.16);color:#8df3cd;border-color:rgba(52,227,164,.42)}
+.pill.y{background:rgba(255,196,77,.16);color:#ffdb98;border-color:rgba(255,196,77,.42)}
+.pill.r{background:rgba(255,123,138,.16);color:#ffb3bc;border-color:rgba(255,123,138,.42)}
+
+/* ---------- controls ---------- */
+.btn{appearance:none;-webkit-appearance:none;border:0;font:inherit;font-weight:700;letter-spacing:-.01em;
+  padding:14px 16px;border-radius:14px;width:100%;cursor:pointer;min-height:50px;
+  background:linear-gradient(135deg,var(--pri),var(--pri-d));color:#fff;
+  box-shadow:0 6px 18px rgba(101,73,240,.42);transition:transform .12s,box-shadow .2s,opacity .2s;position:relative;overflow:hidden}
+.btn:active{transform:scale(.975)}
+.btn::before{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,72%{left:-60%}88%,100%{left:120%}}
+.btn.sec{background:var(--glass2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:#c9c2ff;border:1.5px solid rgba(139,123,255,.45);box-shadow:none}
+.btn.acc{background:linear-gradient(135deg,#ffd369,#ffa52e);color:#3a2600;box-shadow:0 6px 18px rgba(255,165,46,.34)}
+.btn.red{background:rgba(255,123,138,.16);color:#ffb3bc;border:1px solid rgba(255,123,138,.4);box-shadow:none}
+.btn.sm{padding:9px 13px;min-height:40px;width:auto;font-size:13.5px;border-radius:12px}
+.btn.sm::before{display:none}
+.btn[disabled]{opacity:.4;pointer-events:none}
 .row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.btn{appearance:none;border:0;background:var(--pri);color:#fff;font:inherit;font-weight:700;padding:13px 16px;border-radius:14px;width:100%;cursor:pointer;min-height:48px}
-.btn:active{transform:scale(.98)}
-.btn.sec{background:var(--pri2);color:var(--pri)}.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri2)}
-.btn.acc{background:var(--acc);color:#3a2800}.btn.red{background:#ffe3e3;color:#c92a2a}
-.btn.sm{padding:8px 12px;min-height:38px;width:auto;font-size:14px;border-radius:12px}
-.btn[disabled]{opacity:.45}
-input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-textarea{min-height:110px;resize:vertical}
-label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
-.bar{height:10px;border-radius:99px;background:#efe8d8;overflow:hidden;display:flex}
-.bar>i{display:block;height:100%}
-.bL{background:var(--L)}.bD{background:var(--D)}.bE{background:var(--E)}.bG{background:var(--G)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.prog{display:flex;gap:4px;margin:0 0 10px}.prog i{flex:1;height:6px;border-radius:9px;background:#e6dfcf}.prog i.on{background:var(--pri)}.prog i.cur{background:var(--acc)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-.nav button{flex:1;background:none;border:0;font:inherit;font-size:11px;font-weight:700;color:var(--mut);padding:6px 2px;border-radius:12px}
-.nav button b{display:block;font-size:20px;line-height:1.1}
-.nav button.on{color:var(--pri);background:var(--pri2)}
-.sl{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;margin:8px 0}
-.sl input[type=range]{width:100%;accent-color:var(--pri);height:30px}
-.sl .v{text-align:right;font-weight:800}
-.chip{display:inline-block;background:#f4efe3;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
-.chip.g{background:#d3f9e8;color:#087f5b}.chip.r{background:#ffe3e3;color:#c92a2a}.chip.y{background:#fff1c9;color:#8a5a00}.chip.p{background:var(--pri2);color:var(--pri)}
-.opt{display:block;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0;cursor:pointer}
-.opt.sel{border-color:var(--pri);background:var(--pri2)}
-.opt input{display:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text],input[type=number],input[type=password],textarea,select{
+  width:100%;font:inherit;font-size:16px;padding:13px;border:1.5px solid var(--line);border-radius:13px;
+  background:rgba(10,9,32,.55);color:var(--ink);-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px var(--pri-s)}
+input::placeholder,textarea::placeholder{color:#6f72a0}
+textarea{min-height:112px;resize:vertical}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);
+  background-position:calc(100% - 19px) 52%,calc(100% - 14px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+select option{background:#15143a;color:#fff}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px;color:var(--mut)}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px!important;height:20px;accent-color:var(--pri)}
+
+/* ---------- bars, chips, tables ---------- */
+.bar{height:11px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;display:flex}
+.bar>i{display:block;height:100%;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.bL{background:linear-gradient(90deg,#4bb8f5,var(--L))}.bD{background:linear-gradient(90deg,#8f6ef5,var(--D))}
+.bE{background:linear-gradient(90deg,#1fc98b,var(--E))}.bG{background:linear-gradient(90deg,#f0a81f,var(--G))}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot.bL{background:var(--L)}.dot.bD{background:var(--D)}.dot.bE{background:var(--E)}.dot.bG{background:var(--G)}
+.mini{height:7px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:5px}
+.mini>i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),#b9aeff);transition:width .6s}
+.chip{display:inline-block;background:var(--glass2);border:1px solid var(--line);border-radius:99px;
+  padding:4px 11px;font-size:12px;font-weight:700;margin:3px 5px 3px 0}
+.chip.g{background:rgba(52,227,164,.15);color:#8df3cd;border-color:rgba(52,227,164,.4)}
+.chip.r{background:rgba(255,123,138,.15);color:#ffb3bc;border-color:rgba(255,123,138,.4)}
+.chip.y{background:rgba(255,196,77,.15);color:#ffdb98;border-color:rgba(255,196,77,.4)}
+.chip.p{background:var(--pri-s);color:#cfc6ff;border-color:rgba(139,123,255,.4)}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line)}
-th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+th,td{padding:9px 5px;text-align:left;border-bottom:1px solid rgba(255,255,255,.09)}
+tr:last-child td{border-bottom:0}
+th{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
 td.n,th.n{text-align:right}
-.big{font-size:30px;font-weight:800;letter-spacing:-.5px}
-.lesson{background:#fff8dc;border:1px solid #ffe08a;border-radius:14px;padding:12px}
-.lesson p{margin:4px 0}
+tr.me td{background:rgba(255,196,77,.1);font-weight:800}
+tr.me td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.ghost-row td{color:var(--dim);font-style:italic}
+.big{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.05}
 .up{color:var(--grn);font-weight:800}.dn{color:var(--red);font-weight:800}
-details{border-top:1px solid var(--line);padding:8px 0}details:first-of-type{border-top:0}
-summary{font-weight:700;cursor:pointer;padding:4px 0}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
-.tabs button{flex:0 0 auto;border:0;background:#efe8d8;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px}
-.tabs button.on{background:var(--pri);color:#fff}
-.key{font:800 26px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;background:var(--pri2);color:var(--pri);padding:8px 12px;border-radius:12px;display:inline-block}
-.overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:linear-gradient(160deg,#241a63,#5b3df5 60%,#8b5cf6);color:#fff;z-index:50;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow:auto}
-.overlay .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
-.overlay .mut{color:#d9d0ff}
-.overlay .big{font-size:42px}
-.pod{display:flex;gap:6px;align-items:flex-end;justify-content:center;width:100%;margin-top:6px}
-.pod>div{flex:1;background:rgba(255,255,255,.15);border-radius:14px 14px 0 0;padding:10px 4px;font-weight:800}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#1f2340;color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;z-index:60;font-size:14px}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mini{height:8px;border-radius:9px;background:#efe8d8;overflow:hidden;margin-top:3px}.mini>i{display:block;height:100%;background:var(--pri)}
-.ghost-row td{color:var(--mut);font-style:italic}
-pre.copy{white-space:pre-wrap;background:#f4efe3;border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;user-select:all;margin:6px 0}
-@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
-.pop{animation:pop .35s ease-out}
+.lesson{background:linear-gradient(135deg,rgba(255,196,77,.17),rgba(255,196,77,.06));
+  border:1px solid rgba(255,196,77,.34);border-radius:var(--r);padding:15px;box-shadow:var(--sh)}
+.lesson p{margin:5px 0}
+details{border-top:1px solid rgba(255,255,255,.1);padding:9px 0}details:first-of-type{border-top:0}
+summary{font-weight:700;cursor:pointer;padding:4px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:'▸ ';color:var(--pri)}
+details[open] summary::before{content:'▾ '}
+pre.copy{white-space:pre-wrap;word-break:break-word;background:rgba(10,9,32,.6);border:1px solid var(--line);
+  border-radius:12px;padding:11px;font:12px/1.5 ui-monospace,Menlo,monospace;user-select:all;margin:7px 0;color:#d6d4ff}
 
-select{background-image:linear-gradient(45deg,transparent 50%,#6b6f8d 50%),linear-gradient(135deg,#6b6f8d 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
-input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px!important;height:20px}
-.nav{justify-content:center}.nav button{max-width:130px}
-.bar>i,.mini>i{-webkit-transition:width .2s;transition:width .2s}
-#fatal{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#ffe3e3;color:#7a1212;border:1px solid #e03131;border-radius:12px;padding:12px;font-size:13px}
+/* ---------- journey strip ---------- */
+.jr{display:flex;justify-content:space-between;gap:2px;margin:0 0 14px;position:relative}
+.jr::before{content:'';position:absolute;top:17px;left:6%;right:6%;height:2px;background:rgba(255,255,255,.12)}
+.jn{flex:1;text-align:center;position:relative;z-index:1}
+.jn span{display:block;width:34px;height:34px;line-height:32px;margin:0 auto;border-radius:50%;
+  background:rgba(22,20,58,.95);border:1px solid var(--line);font-size:15px;transition:all .3s}
+.jn.done span{background:linear-gradient(135deg,var(--grn),#19b981);border-color:transparent;color:#04281c;font-weight:800}
+.jn.cur span{background:linear-gradient(135deg,#ffd369,#ffa52e);border-color:transparent;transform:scale(1.16);
+  box-shadow:0 0 0 4px rgba(255,196,77,.2)}
+.jn i{font-style:normal;font-size:10px;color:var(--dim);display:block;margin-top:3px}
+.jn.cur i{color:var(--acc);font-weight:700}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+  padding:7px 7px calc(7px + env(safe-area-inset-bottom));
+  background:rgba(13,12,38,.82);border-top:1px solid var(--line);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nav button{flex:1;max-width:120px;background:none;border:0;font:inherit;font-size:10.5px;font-weight:700;
+  color:var(--dim);padding:7px 2px;border-radius:13px;transition:color .2s,background .2s}
+.nav button b{display:block;font-size:19px;line-height:1.2;font-weight:400}
+.nav button.on{color:#fff;background:var(--pri-s)}
+
+/* ---------- sliders ---------- */
+.sl{display:grid;grid-template-columns:96px 1fr 46px;gap:9px;align-items:center;margin:11px 0}
+.sl input[type=range]{width:100%;height:32px;accent-color:var(--pri);background:transparent}
+.sl .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.opt{display:block;border:1.5px solid var(--line);border-radius:14px;padding:12px 13px;margin:9px 0;cursor:pointer;
+  background:rgba(255,255,255,.04);transition:all .2s}
+.opt.sel{border-color:var(--pri);background:var(--pri-s);box-shadow:0 0 0 3px rgba(139,123,255,.12)}
+
+/* ---------- OTP ---------- */
+.otp{display:flex;gap:8px;justify-content:center;margin:18px 0}
+.otp input{width:46px;height:58px;text-align:center;font-size:25px;font-weight:800;padding:0;border-radius:13px}
+.otp input.filled{border-color:var(--pri);background:var(--pri-s)}
+.otp.bad input{border-color:var(--red);animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}60%{transform:translateX(7px)}}
+.key{font:800 27px/1 ui-monospace,Menlo,monospace;letter-spacing:5px;
+  background:linear-gradient(135deg,rgba(139,123,255,.28),rgba(52,227,164,.18));border:1px solid var(--line);
+  color:#fff;padding:10px 15px;border-radius:13px;display:inline-block}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;color:#fff;display:flex;flex-direction:column;
+  padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));overflow:auto;
+  background:rgba(8,7,28,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px)}
+.overlay .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:13px;max-width:560px;margin:0 auto;width:100%}
+.overlay .mut{color:#b9bce4}
+.overlay .big{font-size:46px}
+.overlay table{color:#fff}
+.pod{display:flex;gap:7px;align-items:flex-end;justify-content:center;width:100%;margin-top:6px}
+.pod>div{flex:1;background:rgba(255,255,255,.12);border-radius:14px 14px 0 0;padding:11px 4px;font-weight:800}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));
+  background:rgba(20,18,54,.96);border:1px solid var(--line);color:#fff;padding:11px 18px;border-radius:99px;
+  font-weight:700;z-index:70;font-size:13.5px;box-shadow:var(--sh);animation:toastIn .3s}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+#fatal{display:none;position:fixed;left:10px;right:10px;top:10px;z-index:99;background:#3a1020;color:#ffd3d8;
+  border:1px solid var(--red);border-radius:13px;padding:13px;font-size:13px}
+#nojs{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#0b0b22;color:#fff;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;font-family:system-ui,sans-serif}
+#fx{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:80;display:none}
+
+/* ---------- misc ---------- */
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grn);margin-right:7px;
+  box-shadow:0 0 0 0 rgba(52,227,164,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(52,227,164,0)}100%{box-shadow:0 0 0 0 rgba(52,227,164,0)}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:flex;gap:7px;overflow-x:auto;margin:0 0 11px;padding-bottom:3px;-webkit-overflow-scrolling:touch}
+.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--glass2);color:var(--ink);border-radius:99px;
+  padding:9px 15px;font:inherit;font-weight:700;font-size:13.5px}
+.tabs button.on{background:linear-gradient(135deg,var(--pri),var(--pri-d));border-color:transparent;color:#fff}
+.ring{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ring .bgc{stroke:rgba(255,255,255,.12)}
+.ring .fg{stroke:url(#rg);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.num{font-variant-numeric:tabular-nums}
+.rost td{vertical-align:top}
+.stdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--dim)}
+.st-pending .stdot{background:var(--acc)}.st-deciding .stdot{background:var(--blue)}
+.st-locked .stdot{background:var(--pri)}.st-done .stdot{background:var(--grn)}.st-waiting .stdot{background:var(--dim)}
+
+/* ---------- entrance animation ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.anim>*{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
+.anim>*:nth-child(1){animation-delay:.02s}.anim>*:nth-child(2){animation-delay:.07s}
+.anim>*:nth-child(3){animation-delay:.12s}.anim>*:nth-child(4){animation-delay:.17s}
+.anim>*:nth-child(5){animation-delay:.22s}.anim>*:nth-child(6){animation-delay:.27s}
+.anim>*:nth-child(n+7){animation-delay:.3s}
+@keyframes pop{0%{transform:scale(.82);opacity:0}70%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- responsive ---------- */
 @media (min-width:700px){
-  #app{max-width:760px;padding-left:20px;padding-right:20px}
-  body{font-size:16px}
-  .nav button{font-size:12px}
-  .grid2{gap:12px}
-  .key{font-size:30px}
+  :root{--fs:16px}
+  #app{max-width:800px;padding-left:22px;padding-right:22px}
+  .nav{max-width:800px;left:50%;right:auto;width:100%;transform:translateX(-50%);
+    border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0}
+  .grid2{gap:14px}
 }
-@media (min-width:1100px){
-  #app{max-width:920px}
-  .big{font-size:36px}
-  .nav{max-width:920px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:16px 16px 0 0;border:1px solid var(--line)}
-}
+@media (min-width:1100px){ #app{max-width:940px} .big{font-size:40px} }
 @media (max-width:360px){
-  .sl{grid-template-columns:78px 1fr 40px}.btn{padding:12px}.big{font-size:26px}.brand{font-size:16px}
+  .sl{grid-template-columns:78px 1fr 40px}.big{font-size:28px}.brand{font-size:16px}
+  .otp input{width:40px;height:52px;font-size:21px}.otp{gap:6px}.key{font-size:22px;letter-spacing:3px}
 }
-@media (max-height:480px) and (orientation:landscape){
-  .overlay .body{justify-content:flex-start}.nav button b{font-size:16px}
+@media (max-height:480px) and (orientation:landscape){.overlay .body{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){
+  #bg i{animation:none}.btn::before{display:none}.anim>*{animation:none}
+  .pop{animation:none}.live{animation:none}*{transition:none!important}
 }
-@media (prefers-reduced-motion:reduce){.pop{animation:none}.btn:active{transform:none}}
-@media (prefers-color-scheme:dark){html{color-scheme:light}}
-
-.otp{display:flex;gap:8px;justify-content:center;margin:16px 0}
-.otp input{width:46px;height:56px;text-align:center;font-size:26px;font-weight:800;padding:0;border-radius:12px;border:2px solid var(--line);-webkit-text-security:disc}
-.otp input:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px var(--pri2)}
-.otp.bad input{border-color:var(--red);animation:shake .4s}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#nojs{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:#241a63;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:system-ui,sans-serif}
-.jr{display:flex;justify-content:space-between;gap:2px;margin:0 0 12px}.jn{flex:1;text-align:center}
-.jn span{display:block;width:32px;height:32px;line-height:32px;margin:0 auto;border-radius:50%;background:#e6dfcf;font-size:15px}
-.jn.done span{background:var(--grn);color:#fff;font-weight:800}.jn.cur span{background:var(--acc);box-shadow:0 0 0 3px #fff1c9}
-.jn i{font-style:normal;font-size:10px;color:var(--mut)}
-.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e03131;margin-right:6px;animation:blink 1.2s infinite}
-@keyframes blink{50%{opacity:.25}}
-.me td{background:#fff8dc;font-weight:800}
 </style>
 </head>
 <body>
-<div id="fatal"></div>
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="fatal" role="alert"></div>
 <noscript><div id="nojs"><div style="font-size:56px">🚫</div><h1>JavaScript is blocked</h1><p>Kitty Wealth Quest needs JavaScript to run.<br>Please enable JavaScript in your browser settings (or turn off your script blocker for this site) and reload the page.</p></div></noscript>
-<div id="app"><p style="padding:30px;text-align:center;color:#6b6f8d">Loading Kitty Wealth Quest…</p></div>
-<nav class="nav" id="nav"></nav>
+<div id="app"><p style="padding:34px;text-align:center;color:#a7aad4">Loading Kitty Wealth Quest…</p></div>
+<nav class="nav" id="nav" style="display:none"></nav>
 <script>
-window.onerror=function(m,u,l,c){var f=document.getElementById("fatal");if(f){f.style.display="block";f.textContent="Something went wrong ("+m+" line "+l+"). Try reloading; if it persists, tap Reset in the host Setup tab or clear this site's data.";}};
+window.onerror=function(m,u,l){var f=document.getElementById("fatal");if(f){f.style.display="block";f.textContent="Something went wrong ("+m+" line "+l+"). Try reloading the page; if it keeps happening, use Reset in the host Setup tab or clear this site's data.";}};
 /* ===== ENGINE (pure logic; shared by app and tests) ===== */
 const BK = ['L','D','E','G'];
 const BNAME = {L:'Liquid & Emergency',D:'Debt / Fixed Income',E:'Equity / Growth',G:'Gold / Hedge'};
@@ -381,56 +509,91 @@ function botScores(){ return BOTS.map(b=>{const run=b===BOTS[0]?REF:runBot(b); r
 /* ===== END ENGINE ===== */
 if(typeof module!=='undefined')module.exports={ROUNDS,GOALS,CFG,newState,playRound,scoreOf,BOTS,runBot,botScores,total,totalWealth,inflIdx,goalCost};
 
-/* ===== UI: helpers, storage, player ===== */
+/* ===== UI part 1: helpers, storage, player app ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function inr(n){n=Math.round(n);const neg=n<0;n=Math.abs(n);let s;
   if(n>=1e7)s='₹'+(n/1e7).toFixed(2)+' Cr';else if(n>=1e5)s='₹'+(n/1e5).toFixed(2)+' L';else s='₹'+n.toLocaleString('en-IN');return (neg?'-':'')+s;}
 const pc=(x,d=0)=>(x>=0?'+':'')+x.toFixed(d)+'%';
-let MEM=null;
-function load(){try{const t=window.localStorage.getItem('kwq1');if(t)return JSON.parse(t);}catch(e){}return MEM;}
-function save(){try{localStorage.setItem('kwq1',JSON.stringify(S));}catch(e){}MEM=JSON.parse(JSON.stringify(S));}
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+const fkey=s=>norm(s).toLowerCase();
 const DEFAULT_URL="https://script.google.com/macros/s/AKfycbzSaj93Lkc6VyMDFY--ZFX4faWbFp2VTM0YG4qjY3w04MbwSbSj-Wj5xPhsLPaE2nut/exec";
-const DEFAULT_KEY="KITTY";
-function defHost(){return {fams:[],salt:DEFAULT_KEY,lock:false,entries:{},wa:{},tab:'live',url:DEFAULT_URL,ctrl:null,status:[]};}
+
+/* ---------- storage ---------- */
+let MEM=null;
+function load(){try{const t=window.localStorage.getItem('kwq3');if(t)return JSON.parse(t);}catch(e){}return MEM;}
+function save(){try{localStorage.setItem('kwq3',JSON.stringify(S));}catch(e){}MEM=JSON.parse(JSON.stringify(S));}
+function gid6(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<8;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+function pin6(){let s='';for(let i=0;i<6;i++)s+=Math.floor(Math.random()*10);return s;}
+function defHost(){return {fams:[],gid:'',pin:'',entries:{},wa:{},tab:'live',url:DEFAULT_URL,ctrl:null,status:[],opened:false};}
 let S=null;try{S=load();}catch(e){S=null;}
 if(!S||typeof S!=='object')S=null;
 S=S||{role:'home',cfg:null,p:null,host:defHost(),tab:'play'};
 if(!S.host)S.host=defHost();
 if(!S.host.url)S.host.url=DEFAULT_URL;
-if(!S.host.salt)S.host.salt=DEFAULT_KEY;
-if(!S.cfg)S.cfg={f:[],s:DEFAULT_KEY,l:0,u:DEFAULT_URL};
-if(!S.cfg.u)S.cfg.u=DEFAULT_URL;
-const UI={alloc:null,card:null,tab:'play',showBots:true,board:'fam',round:0,toast:'',lastRound:null};
+if(S.cfg&&!S.cfg.g){S.cfg=null;S.p=null;}
+const UI={alloc:null,card:null,tab:'play',showBots:true,board:'fam',round:0,lastRound:null,pinmsg:'',calc:false};
 
+/* ---------- small helpers ---------- */
 function scTop(){try{window.scrollTo(0,0);}catch(e){}}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800);}
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||18);}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000);}
 function copy(text){
-  const done=()=>toast('Copied! Paste it in WhatsApp');
-  const fb=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();
-    if(ok)done();else showCopyBox(text);};
+  const done=()=>toast('Copied — paste it in WhatsApp');
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();if(ok)done();else showCopyBox(text);};
   try{navigator.clipboard.writeText(text).then(done,fb);}catch(e){fb();}
 }
-function showCopyBox(text){const o=document.createElement('div');o.className='overlay';o.innerHTML='<div class="body"><h2>Long-press to copy</h2><pre class="copy" style="color:#1f2340;width:100%;text-align:left">'+esc(text)+'</pre><button class="btn acc" id="cb-close">Done</button></div>';document.body.appendChild(o);o.querySelector('#cb-close').onclick=()=>o.remove();}
+function showCopyBox(text){const o=document.createElement('div');o.className='overlay';o.innerHTML='<div class="body"><h2>Long-press to copy</h2><pre class="copy" style="width:100%;text-align:left">'+esc(text)+'</pre><button class="btn acc" id="cb-close">Done</button></div>';document.body.appendChild(o);o.querySelector('#cb-close').onclick=()=>o.remove();}
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))));}
 function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
-function roundKey(salt,r,t){return String(1000+hash((salt||'KITTY')+t+r)%9000);}
-const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
-const fkey=s=>norm(s).toLowerCase();
 
-/* ----- share payloads ----- */
+/* ---------- number count-up + confetti ---------- */
+function countUp(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    if(el.dataset.done)return;el.dataset.done='1';
+    const to=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),suf=el.dataset.suf||'',isINR=el.dataset.fmt==='inr';
+    if(!isFinite(to)){el.textContent=el.dataset.count+suf;return;}
+    const t0=performance.now(),dur=900;
+    const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),v=to*e;
+      el.textContent=(isINR?inr(v):v.toFixed(dec))+suf;
+      if(k<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+}
+function confetti(ms){
+  const cv=document.getElementById('fx');if(!cv)return;
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const d=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;cv.style.display='block';
+  const ctx=cv.getContext('2d');ctx.scale(d,d);
+  const C=['#8b7bff','#34e3a4','#ffc44d','#5ec8ff','#ff7b8a','#ffffff'],P=[];
+  for(let i=0;i<110;i++)P.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,
+    w:5+Math.random()*7,h:7+Math.random()*9,vy:2+Math.random()*3.4,vx:-1.4+Math.random()*2.8,
+    a:Math.random()*6.28,va:-.14+Math.random()*.28,c:C[i%C.length]});
+  const t0=performance.now();
+  (function f(t){
+    ctx.clearRect(0,0,innerWidth,innerHeight);let live=0;
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;if(p.y<innerHeight+30)live++;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    if(live&&t-t0<(ms||4200))requestAnimationFrame(f);
+    else{ctx.clearRect(0,0,innerWidth,innerHeight);cv.style.display='none';}
+  })(t0);
+}
+
+/* ---------- score payload ---------- */
 function mkPayload(fam,name,st){
   const sc=scoreOf(st), ae=st.eqw.length?Math.round(st.eqw.reduce((a,b)=>a+b,0)/st.eqw.length*100):0;
-  const p={v:1,f:fam,n:name,r:st.r,nw:Math.round(total(st.h)),tw:Math.round(totalWealth(st)),gs:sc.gs,ws:sc.ws,rs:sc.rs,sc:sc.sc,pn:st.pn,fo:st.fo,dp:st.dp,ae,ti:st.fl.tip||0,c1:st.fl.card1||'',ins:st.fl.insured?1:0,
+  const p={v:1,f:fam,n:name,r:st.r,nw:Math.round(total(st.h)),tw:Math.round(totalWealth(st)),
+    gs:sc.gs,ws:sc.ws,rs:sc.rs,wg:sc.wg,sc:sc.sc,pn:st.pn,fo:st.fo,dp:st.dp,ae,
+    ti:st.fl.tip||0,c1:st.fl.card1||'',ins:st.fl.insured?1:0,
     gp:GOALS.map(g=>st.paid[g.id]?Math.round(st.paid[g.id].frac*100):-1)};
   p.k=hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000;return p;
 }
 function enc(p){return 'KK1:'+b64e(p);}
-function shareText(p){return '🪙 Kitty Wealth Quest · Round '+p.r+'/8\n'+p.f+' · '+p.n+'\nScore '+p.sc+' (Wealth & Goals '+(Math.round((0.6*p.gs+0.4*p.ws)*10)/10)+' · Resilience '+p.rs+')\n'+enc(p);}
+function shareText(p){return '🪙 Kitty Wealth Quest · Round '+p.r+'/8\n'+p.f+' · '+p.n+'\nScore '+p.sc+' (Wealth & Goals '+p.wg+' · Resilience '+p.rs+')\n'+enc(p);}
 function parsePayloads(text){const out=[];(text.match(/KK1:[A-Za-z0-9_\-]+/g)||[]).forEach(m=>{try{const p=b64d(m.slice(4));if(p&&p.v===1&&p.k===hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000)out.push(p);}catch(e){}});return out;}
 
-/* ----- lessons ----- */
+/* ---------- money lessons ---------- */
 function lessonFor(r,rep,st){
   const L1=[
   'Compounding rewards time, not excitement. A +22% year feels huge, but returns arrive in lumps, not on a schedule.',
@@ -455,14 +618,14 @@ function lessonFor(r,rep,st){
   return [L1[r-1],l2];
 }
 
-/* ----- allocation helpers ----- */
-function currentWeights(st,r){const {h}=startOfRound(st,r);const co=ROUNDS[r-1].card;const T=total(h)||1;const o={};BK.forEach(k=>o[k]=Math.round(h[k]/T*100/5)*5);let d=100-sum(o);o.L+=d;return o;}
+/* ---------- allocation helpers ---------- */
+function currentWeights(st,r){const {h}=startOfRound(st,r);const T=total(h)||1;const o={};BK.forEach(k=>o[k]=Math.round(h[k]/T*100/5)*5);o.L+=100-sum(o);return o;}
 function setAlloc(k,v){
   const a=UI.alloc;v=Math.round(clamp(v,0,100)/5)*5;const others=BK.filter(x=>x!==k);const rest=100-v;const so=others.reduce((s,x)=>s+a[x],0);
   const n={};n[k]=v;
-  if(so===0){others.forEach((x,i)=>n[x]=Math.round(rest/3/5)*5);}else others.forEach(x=>n[x]=Math.round(a[x]/so*rest/5)*5);
-  let d=100-sum(n);const big=others.slice().sort((x,y)=>n[y]-n[x])[0];n[big]=Math.max(0,n[big]+d);
-  if(sum(n)!==100){n[k]+=100-sum(n);}
+  if(so===0){others.forEach(x=>n[x]=Math.round(rest/3/5)*5);}else others.forEach(x=>n[x]=Math.round(a[x]/so*rest/5)*5);
+  const d=100-sum(n);const big=others.slice().sort((x,y)=>n[y]-n[x])[0];n[big]=Math.max(0,n[big]+d);
+  if(sum(n)!==100)n[k]+=100-sum(n);
   UI.alloc=n;
 }
 function previewFor(st,r){
@@ -475,119 +638,230 @@ function previewFor(st,r){
   return {T0,add,bonus,cost:sells*CFG.switchCost,N,Ld,Dd,mx:Math.max(a.L,a.D,a.E,a.G),safe:Ld/CFG.buffer,cover:N>0?(Ld+Dd)/(N+CFG.buffer):1,h};
 }
 
-/* ----- navigation ----- */
+/* ---------- navigation + events ---------- */
 function nav(){
   const n=$('#nav');
-  if(S.role==='home'){n.style.display='none';return;}n.style.display='flex';
-  const items=S.role==='host'?[['live','🎬','Live'],['scores','🏆','Scores'],['setup','🛠️','Setup'],['wa','💬','WhatsApp'],['guide','📘','Guide']]:[['play','🎮','Play'],['board','🏆','Board'],['me','📊','Journey'],['rules','📖','Rules']];
+  if(S.role==='home'||(S.role==='player'&&(!S.p||!S.p.authed))){n.style.display='none';return;}
+  n.style.display='flex';
+  const items=S.role==='host'
+    ?[['live','🎬','Live'],['scores','🏆','Scores'],['setup','🛠️','Setup'],['wa','💬','WhatsApp'],['guide','📘','Guide']]
+    :[['play','🎮','Play'],['board','🏆','Board'],['me','📊','Journey'],['rules','📖','Rules']];
   const cur=S.role==='host'?(S.host.tab==='rounds'?'live':S.host.tab):UI.tab;
-  n.innerHTML=items.map(i=>'<button data-nav="'+i[0]+'" class="'+(cur===i[0]?'on':'')+'"><b>'+i[1]+'</b>'+i[2]+'</button>').join('')+'<button data-act="home"><b>🏠</b>Exit</button>';
+  n.innerHTML=items.map(i=>'<button data-nav="'+i[0]+'" class="'+(cur===i[0]?'on':'')+'"><b>'+i[1]+'</b>'+i[2]+'</button>')
+    .join('')+'<button data-act="home"><b>🏠</b>Exit</button>';
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-nav],[data-act],[data-opt],[data-pre]');if(!t)return;
-  if(t.dataset.nav){if(S.role==='host')S.host.tab=t.dataset.nav;else UI.tab=t.dataset.nav;save();render();scTop();if(S.role!=='host'&&t.dataset.nav==='board'&&S.cfg&&S.cfg.u)fetchCtrl(true).then(render);return;}
-  if(t.dataset.opt){UI.card=t.dataset.opt;render();return;}
+  if(t.dataset.nav){
+    if(S.role==='host')S.host.tab=t.dataset.nav;else UI.tab=t.dataset.nav;
+    save();render();scTop();
+    if(S.role!=='host'&&t.dataset.nav==='board'&&S.cfg&&S.cfg.u)fetchCtrl(true).then(render);
+    return;}
+  if(t.dataset.opt){UI.card=t.dataset.opt;render();noteDeciding();return;}
   if(t.dataset.pre){applyPreset(t.dataset.pre);return;}
   const f=ACT[t.dataset.act];if(f)f(t);
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset&&t.dataset.sl){setAlloc(t.dataset.sl,+t.value);liveDecision();}
+  if(t.dataset&&t.dataset.sl){setAlloc(t.dataset.sl,+t.value);liveDecision();noteDeciding();}
 });
 
-/* ----- live control: the host's round/phase reaches every phone through the sheet ----- */
-const LIVE={ctrl:null,ok:false};/* ok: false=not asked yet, null=asking, true=known */
-/* no host state yet but the sheet answers => everyone waits in the lobby; unreachable sheet => free-play */
+/* ---------- live link with the host (through the sheet) ---------- */
+const LIVE={ctrl:null,ok:false,reach:false};
+const DISC={busy:false,done:false,none:false,err:false};
 function getCtrl(){return LIVE.ctrl||(LIVE.reach?{live:true,round:0,phase:'lobby',lb:true}:null);}
 const liveOn=()=>{const c=getCtrl();return !!(c&&c.live);};
 function canOpen(r){if(!liveOn())return true;const c=getCtrl();return c.round>r||(c.round===r&&c.phase!=='lobby');}
 function canReveal(r){if(!liveOn())return true;const c=getCtrl();return c.round>r||(c.round===r&&(c.phase==='reveal'||c.phase==='final'));}
-function ctrlUrl(extra){const b=S.cfg.u;return b+(b.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(S.cfg.s)+(extra||'')+'&t='+Date.now();}
-async function fetchCtrl(full){
-  if(!S.cfg||!S.cfg.u){LIVE.ok=true;return;}
-  let t;try{const ac=new AbortController();t=setTimeout(()=>ac.abort(),6000);
-    const r=await fetch(ctrlUrl(full?'&full=1':''),{signal:ac.signal});const j=await r.json();
-    if(j&&j.ok){LIVE.ctrl=j.ctrl||null;LIVE.reach=true;if(j.players)UI.pb=j.players;}}catch(e){}
-  clearTimeout(t);LIVE.ok=true;
+function api(q){const b=(S.cfg&&S.cfg.u)||DEFAULT_URL;return b+(b.indexOf('?')>-1?'&':'?')+q+'&t='+Date.now();}
+async function getJSON(q,ms){
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms||9000);
+  try{const r=await fetch(api(q),{signal:ac.signal});return await r.json();}finally{clearTimeout(t);}
 }
-function postStatus(state,r){const p=S.p;if(!p||!S.cfg||!S.cfg.u)return;
-  try{fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'status',key:S.cfg.s,f:p.fam,n:p.name,r:r,state:state})}).catch(()=>{});}catch(e){}}
+async function discover(){
+  if(DISC.busy)return;DISC.busy=true;DISC.err=false;DISC.none=false;
+  try{
+    const j=await getJSON('active=1');
+    if(j&&j.ok&&j.gid){S.cfg={g:j.gid,u:DEFAULT_URL};save();await fetchCtrl();}
+    else DISC.none=true;
+  }catch(e){DISC.err=true;}
+  DISC.busy=false;DISC.done=true;render();
+}
+async function fetchCtrl(full){
+  if(!S.cfg||!S.cfg.g){LIVE.ok=true;return;}
+  try{const j=await getJSON('key='+encodeURIComponent(S.cfg.g)+(full?'&full=1':''));
+    if(j&&j.ok){
+      if(!j.ctrl&&!DISC.redone){DISC.redone=true;DISC.done=false;S.cfg=null;save();discover();return;}
+      LIVE.ctrl=j.ctrl||null;LIVE.reach=true;if(j.players)UI.pb=j.players;}}catch(e){}
+  LIVE.ok=true;
+}
+function postStatus(state,r,detail){
+  const p=S.p;if(!p||!S.cfg||!S.cfg.g)return;
+  try{fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'status',key:S.cfg.g,f:p.fam,n:p.name,r:r,state:state,d:detail||''})}).catch(()=>{});}catch(e){}
+}
+function pidOf(fam,name){return sha256(S.cfg.g+':'+fkey(fam)+'|'+fkey(name));}
+function saveState(){ /* keeps the player's game on the sheet so a dropped phone can come back */
+  const p=S.p;if(!p||!p.authed||!S.cfg||!S.cfg.g)return;
+  try{fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'save',key:S.cfg.g,pid:pidOf(p.fam,p.name),f:p.fam,n:p.name,r:p.st.r,
+      st:{v:1,st:p.st,phase:p.phase,pend:p.pend,sent:p.sent||0}})}).catch(()=>{});}catch(e){}
+}
+async function checkResume(){
+  const p=S.p;if(!p||!S.cfg||!S.cfg.g){if(p)p.rchk=true;return;}
+  try{
+    const j=await getJSON('key='+encodeURIComponent(S.cfg.g)+'&resume='+pidOf(p.fam,p.name),8000);
+    if(j&&j.ok&&j.st&&j.st.st&&j.st.st.r>0&&p.st.r===0&&!p.outbox)UI.resume=j.st;
+  }catch(e){}
+  p.rchk=true;save();render();
+}
+let _nt=null;
+function noteDeciding(){ /* debounced: tells the host what this player is doing right now */
+  clearTimeout(_nt);_nt=setTimeout(()=>{
+    const p=S.p;if(!p||!p.authed||p.phase!=='play')return;const r=p.st.r+1;if(r>8)return;const R=ROUNDS[r-1];let d='';
+    if(R.card){const o=R.card.opts.find(x=>x.k===UI.card);d='Card "'+R.card.id+'" → option '+(o?o.k:'-')+'. ';}
+    if(UI.alloc)d+='Mix L'+UI.alloc.L+' D'+UI.alloc.D+' E'+UI.alloc.E+' G'+UI.alloc.G;
+    postStatus('deciding',r,d);},2500);
+}
 let POLLING=false;
 async function pollCtrl(){
-  if(POLLING||S.role!=='player'||!S.p||!S.cfg||!S.cfg.u)return;
-  const board=UI.tab==='board';if(!(UI.waiting||S.p.phase==='locked'||board))return;
+  if(POLLING||S.role!=='player'||!S.p||!S.cfg||!S.cfg.g)return;
+  const p=S.p,board=UI.tab==='board';
+  if(!p.authed){POLLING=true;try{postStatus('pending',0,'Waiting for the host code');await fetchCtrl();}catch(e){}POLLING=false;return;}
+  if(!(UI.waiting||p.phase==='locked'||board))return;
   POLLING=true;
-  try{await fetchCtrl(board);const p=S.p,rr=p.st.r+1;
-    if(p.phase==='locked'&&canReveal(rr)){doReveal();render();scTop();}
-    else if(UI.waiting&&canOpen(rr))render();
+  try{await fetchCtrl(board);const rr=p.st.r+1;
+    if(p.phase==='locked'&&canReveal(rr)){doReveal();render();scTop();buzz(30);}
+    else if(UI.waiting&&canOpen(rr)){render();buzz(20);}
     else if(board)render();
   }catch(e){}
   POLLING=false;
 }
 setInterval(pollCtrl,6000);
-const TIPS=['Rule of thumb: keep about 6 months of expenses in liquid cash. It is what stops a bad month from becoming a bad decade.','Inflation is a silent tax. ₹100 today buys only about ₹78 of goods after 5 years at 5% inflation.','A 20% fall needs a 25% rise just to get back to even. Patience is part of the maths.','Money you need in under 3 years should not depend on the market\'s mood.','The best investors are not the smartest. They are the ones who panic the least.','Compounding: ₹1 lakh at 12% becomes about ₹9.6 lakh in 20 years. Time does the heavy lifting.'];
-function waitView(r){
-  const R=ROUNDS[r-1],tip=TIPS[Math.floor(Date.now()/10000)%TIPS.length];
-  return '<div class="card c pop"><div style="font-size:50px">'+(r===1?'🎬':R.emoji)+'</div><h2>'+(r===1?'Get ready!':'Year '+r+' is next')+'</h2><p class="mut" style="margin:6px 0"><span class="live"></span>Waiting for the host to open <b>Round '+r+'</b>.<br>This screen moves on by itself.</p></div>'+
-  '<div class="lesson"><b>💡 While you wait</b><p>'+esc(tip)+'</p></div><div style="height:12px"></div>'+portfolioCard(S.p.st)+goalsCard(S.p.st);
-}
-function pboardView(){
-  const p=S.p;let h=topBar(p);
-  if(getCtrl()&&getCtrl().lb===false)return h+'<div class="card c mut">🙈 The host has hidden the leaderboard for now.</div>';
-  const ent={};(UI.pb||[]).forEach(x=>{const k=fkey(x.f)+'|'+fkey(x.n);(ent[k]=ent[k]||{})[x.r]=x;});
-  const R=maxRoundIn(ent);
-  if(!R)return h+'<div class="card c mut">No scores yet. Finish a round and check back! 🏁</div>';
-  const fb=famBoard(R,ent,[]).filter(f=>f.n>0),mine=fkey(p.fam);
-  const pos=fb.findIndex(f=>fkey(f.name)===mine)+1;
-  h+='<div class="card hero c"><div class="mut">After round '+R+'</div><div class="big">'+(pos?'#'+pos:'-')+'</div><div class="mut">'+esc(p.fam)+' of '+fb.length+' families</div></div>';
-  h+='<div class="card"><h3>Family leaderboard</h3><table><tr><th>#</th><th>Family</th><th class="n">Score</th></tr>'+fb.map((f,i)=>'<tr class="'+(fkey(f.name)===mine?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td class="n">'+f.sc+'</td></tr>').join('')+'</table></div>';
-  const ind=playersAt(R,ent).slice().sort((a,b)=>b.sc-a.sc);
-  h+='<div class="card"><h3>Top individuals</h3><table>'+ind.slice(0,5).map((x,i)=>'<tr class="'+(fkey(x.n)===fkey(p.name)&&fkey(x.f)===mine?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(x.n)+' <span class="xs mut">'+esc(x.f)+'</span></td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
-  return h+'<p class="xs mut c">Updates every few seconds.</p>';
-}
 
-/* ----- player: join ----- */
+/* ---------- player: entry screens ---------- */
 function homeView(){
-  return '<div class="card hero c" style="padding:26px 16px"><div style="font-size:48px">🪙</div><h1 style="font-size:28px;margin:4px 0">Kitty Wealth Quest</h1><p class="mut" style="margin:6px 0 0">8 rounds. 4 buckets. 3 family goals.<br>Zero jargon, lots of "arrey wah!"</p></div>'+
-   '<button class="btn" data-act="goplayer" style="margin-bottom:10px">🎮 I am a player</button><button class="btn sec" data-act="gohost">🎙️ I am the host</button>'+
-   '<p class="xs mut c" style="margin-top:14px">Play as a couple on one phone, or each partner on their own phone with the same family name. Both a family board and an individual board are kept.</p>';
+  return '<div class="card hero c" style="padding:30px 18px"><div style="font-size:52px">🪙</div>'+
+   '<h1 style="margin:8px 0 2px">Kitty Wealth Quest</h1>'+
+   '<p class="mut" style="margin:8px 0 0">8 years · 4 buckets · 3 family goals<br>A money game for the whole kitty group</p></div>'+
+   '<button class="btn" data-act="goplayer" style="margin-bottom:10px">🎮 I am a player</button>'+
+   '<button class="btn sec" data-act="gohost">🎙️ I am the host</button>'+
+   '<p class="xs mut c" style="margin-top:16px">Play as a couple on one phone, or each partner on their own phone using the same family name. Family, individual and couple leaderboards are all kept.</p>';
 }
 function joinView(){
-  const fams=S.cfg&&S.cfg.f&&S.cfg.f.length;
-  return '<div class="card"><h2>Join the game</h2>'+
-   '<label>Game code from host (only if the host gave you one)</label><input type="text" id="gc" placeholder="Paste game code" value="'+esc(UI.gc||'')+'"><button class="btn sec sm" style="margin-top:8px" data-act="applycode">Use code</button>'+
-   (fams?'<p class="xs mut">Code accepted: '+S.cfg.f.length+' families'+(S.cfg.l?', round keys ON':'')+'</p>':'<p class="xs mut">No code needed. Just enter your family name and your name. Both partners should type the family name the same way.</p>')+
-   '<label>Family name</label>'+(fams?'<select id="fam">'+S.cfg.f.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select>':'<input type="text" id="fam" placeholder="e.g. Sharma Family">')+
-   '<label>Your name (or "Rahul &amp; Neha" if sharing a phone)</label><input type="text" id="pname" placeholder="Name">'+
-   '<button class="btn" style="margin-top:14px" data-act="join">Start playing</button></div>';
+  /* step 0: find the live game */
+  if(!S.cfg||!S.cfg.g){
+    if(!DISC.done&&!DISC.busy)setTimeout(discover,10);
+    if(DISC.none)return '<div class="card c"><div style="font-size:46px">🕐</div><h2>No game is open yet</h2>'+
+      '<p class="mut sm">The host has not opened the game. Ask them to open it, then tap below.</p>'+
+      '<button class="btn" data-act="rediscover">Check again</button><button class="btn ghost sm" style="margin-top:8px" data-act="home">← Back</button></div>';
+    if(DISC.err)return '<div class="card c"><div style="font-size:46px">📡</div><h2>Could not connect</h2>'+
+      '<p class="mut sm">Check your internet connection and try again.</p>'+
+      '<button class="btn" data-act="rediscover">Retry</button><button class="btn ghost sm" style="margin-top:8px" data-act="home">← Back</button></div>';
+    return '<div class="card c"><div style="font-size:46px">🔎</div><h2>Finding the game…</h2><p class="mut sm">One moment.</p></div>';
+  }
+  /* step 1: who are you */
+  if(!S.p){
+    const fams=(getCtrl()&&getCtrl().fams)||[];
+    return '<div class="card"><div class="row sp" style="margin-bottom:4px"><h2>Who is playing?</h2><span class="pill g"><span class="live"></span>Game is live</span></div>'+
+     '<label>Family name</label>'+
+     (fams.length?'<select id="fam">'+fams.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select>'
+      :'<input type="text" id="fam" autocomplete="off" placeholder="e.g. Sharma Family"><p class="xs mut" style="margin:5px 0 0">Both partners must type the family name the same way.</p>')+
+     '<label>Your name <span class="mut" style="font-weight:400">(or "Rahul &amp; Neha" if you share a phone)</span></label>'+
+     '<input type="text" id="pname" autocomplete="off" placeholder="Your name">'+
+     '<button class="btn" style="margin-top:16px" data-act="join">Continue →</button></div>'+
+     '<p class="xs mut c">Next, the host will read out a 6-digit code.</p>';
+  }
+  /* step 2: the host's code */
+  const p=S.p;
+  return '<div class="card c"><div style="font-size:46px">🔐</div><h2>Waiting for the host\'s code</h2>'+
+   '<p class="mut sm" style="margin:6px 0 0">You are on the host\'s screen as<br><b>'+esc(p.name)+'</b> · '+esc(p.fam)+'</p>'+
+   '<p class="sm" style="margin:12px 0 0"><span class="live"></span>Type the 6-digit code the host reads out</p>'+
+   '<div class="otp" id="otp">'+[0,1,2,3,4,5].map(i=>'<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="'+(i?'off':'one-time-code')+'" data-pin="'+i+'" aria-label="Digit '+(i+1)+'">').join('')+'</div>'+
+   '<div id="pinmsg" class="sm" style="min-height:22px">'+esc(UI.pinmsg||'')+'</div>'+
+   '<button class="btn" data-act="pinenter">Enter the game</button>'+
+   '<button class="btn ghost sm" style="margin-top:10px" data-act="changename">← Change my name</button></div>';
 }
-function newPlayer(fam,name){return {fam,name,st:newState(name),phase:'play',pend:null,rep:null,openedFor:0};}
+function newPlayer(fam,name){return {fam,name,authed:false,st:newState(name),phase:'play',pend:null,rep:null};}
 
-/* ----- player: main play view ----- */
-function journey(st){return '<div class="jr">'+ROUNDS.map((R,i)=>{const c=i<st.r?'done':(i===st.r?'cur':'');return '<div class="jn '+c+'"><span>'+(i<st.r?'✓':R.emoji)+'</span><i>'+(i+1)+'</i></div>';}).join('')+'</div>';}
+/* ---------- player: shared pieces ---------- */
+function journey(st){
+  return '<div class="jr">'+ROUNDS.map((R,i)=>{const c=i<st.r?'done':(i===st.r?'cur':'');
+    return '<div class="jn '+c+'"><span>'+(i<st.r?'✓':R.emoji)+'</span><i>'+(i+1)+'</i></div>';}).join('')+'</div>';
+}
 function topBar(p){
   const sc=scoreOf(p.st);
-  return '<div class="top"><div><div class="brand">🪙 Kitty Wealth Quest</div><div class="xs mut">'+esc(p.fam)+' · '+esc(p.name)+'</div></div><span class="pill">Score '+sc.sc+'</span></div>'+
-   journey(p.st);
+  return '<div class="top"><div class="brand">🪙 Kitty Wealth Quest<small>'+esc(p.fam)+' · '+esc(p.name)+'</small></div>'+
+   '<span class="pill">Score '+sc.sc+'</span></div>'+journey(p.st);
 }
 function portfolioCard(st,h){
   h=h||st.h;const T=total(h)||1;
-  return '<div class="card"><div class="row sp"><h3>Your portfolio</h3><span class="b">'+inr(total(h))+'</span></div>'+
-   '<div class="bar" style="margin:8px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+(h[k]/T*100)+'%"></i>').join('')+'</div>'+
-   '<div class="grid2 sm">'+BK.map(k=>'<div><span class="dot b'+k+'"></span>'+BEMO[k]+' '+BNAME[k].split(' ')[0]+'<br><b>'+inr(h[k])+'</b></div>').join('')+'</div></div>';
+  return '<div class="card"><div class="row sp"><h3>Your portfolio</h3><span class="b num">'+inr(total(h))+'</span></div>'+
+   '<div class="bar" style="margin:10px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+(h[k]/T*100)+'%"></i>').join('')+'</div>'+
+   '<div class="grid2 sm">'+BK.map(k=>'<div><span class="dot b'+k+'"></span>'+BEMO[k]+' '+BNAME[k].split(' ')[0]+
+     '<br><b class="num">'+inr(h[k])+'</b> <span class="xs mut">'+Math.round(h[k]/T*100)+'%</span></div>').join('')+'</div></div>';
 }
 function goalsCard(st){
-  const r=Math.max(st.r,1);const rows=GOALS.map(g=>{
+  const rows=GOALS.map(g=>{
     const p=st.paid[g.id];let status;
     if(p)status=p.frac>=0.999?'<span class="chip g">✓ funded</span>':'<span class="chip y">'+Math.round(p.frac*100)+'% funded</span>';
     else status='<span class="chip p">due Year '+g.due+'</span>';
     const cost=p?p.cost:Math.round(g.base*(st.r>0?inflIdx(st.r):1));
-    return '<div class="row sp" style="margin:6px 0"><div>'+g.emoji+' <b>'+esc(g.name)+'</b><div class="xs mut">'+g.label+' · ~'+inr(cost)+(p?'':' (grows with inflation)')+'</div></div>'+status+'</div>';
+    return '<div class="row sp" style="margin:9px 0"><div style="flex:1;min-width:0"><b>'+g.emoji+' '+esc(g.name)+'</b>'+
+      '<div class="xs mut">'+g.label+' · about '+inr(cost)+(p?'':' and rising with inflation')+'</div></div>'+status+'</div>';
   }).join('');
-  return '<div class="card"><h3 style="margin-bottom:4px">Family goals</h3>'+rows+'</div>';
+  return '<div class="card"><h3>Family goals</h3>'+rows+'</div>';
+}
+
+/* ---------- catching up a player the host has moved past ---------- */
+function catchUp(target){
+  const p=S.p;let from=p.st.r+1,done=0;
+  while(p.st.r<target-1&&p.st.r<8){
+    const r=p.st.r+1,R=ROUNDS[r-1];
+    const res=playRound(p.st,currentWeights(p.st,r),R.card?R.card.opts[0].k:undefined);
+    p.st=res.st;done++;
+    p.outbox=(p.outbox||[]).filter(x=>x.r!==res.rep.r);p.outbox.push(mkPayload(p.fam,p.name,p.st));
+  }
+  if(done){p.caught={from,to:p.st.r};UI.lastRound=null;save();flushOutbox();saveState();postStatus('deciding',p.st.r+1,'Caught up through round '+p.st.r);}
+  return done;
+}
+function caughtNotice(p){
+  if(!p.caught)return '';
+  const c=p.caught,many=c.to>c.from;
+  return '<div class="card warm sm"><b>⏩ You were caught up.</b> The host moved ahead, so round'+(many?'s '+c.from+'–'+c.to:' '+c.from)+
+    ' played out with your last mix and the first life-card option. You are now in step with everyone else.</div>';
+}
+
+/* ---------- player: the round ---------- */
+const TIPS=['Rule of thumb: keep about 6 months of expenses in liquid cash. It is what stops a bad month from becoming a bad decade.',
+ 'Inflation is a silent tax. ₹100 today buys only about ₹78 of goods after 5 years at 5% inflation.',
+ 'A 20% fall needs a 25% rise just to get back to even. Patience is part of the maths.',
+ 'Money you need in under 3 years should not depend on the market\'s mood.',
+ 'The best investors are not the smartest. They are the ones who panic the least.',
+ 'Compounding: ₹1 lakh at 12% becomes about ₹9.6 lakh in 20 years. Time does the heavy lifting.'];
+function waitView(r){
+  if(UI.sentWaiting!==r){UI.sentWaiting=r;postStatus('waiting',r,'Waiting for the host to open this round');}
+  const R=ROUNDS[r-1],tip=TIPS[Math.floor(Date.now()/10000)%TIPS.length];
+  return '<div class="card hero c pop"><div style="font-size:52px">'+(r===1?'🎬':R.emoji)+'</div>'+
+   '<h2>'+(r===1?'Get ready!':'Year '+r+' is next')+'</h2>'+
+   '<p class="mut" style="margin:8px 0 0"><span class="live"></span>Waiting for the host to open <b>Round '+r+'</b>. This screen moves on by itself.</p></div>'+
+   '<div class="lesson"><b>💡 While you wait</b><p>'+esc(tip)+'</p></div><div style="height:12px"></div>'+
+   portfolioCard(S.p.st)+goalsCard(S.p.st);
+}
+function resumeView(){
+  const d=UI.resume,st=d.st,nw=total(st.h);
+  return '<div class="card hero c pop"><div style="font-size:48px">👋</div><h2>Welcome back!</h2>'+
+   '<p class="mut" style="margin:8px 0 0">We found your saved game on the host\'s sheet.</p></div>'+
+   '<div class="card"><div class="row sp"><span>Finished through</span><b>Round '+st.r+' of 8</b></div>'+
+   '<div class="row sp"><span>Portfolio</span><b>'+inr(nw)+'</b></div>'+
+   '<div class="row sp"><span>Goals funded</span><b>'+GOALS.filter(g=>st.paid[g.id]&&st.paid[g.id].frac>=0.999).length+' of 3</b></div>'+
+   '<button class="btn" style="margin-top:14px" data-act="resumeyes">▶ Continue from where I left off</button>'+
+   '<button class="btn ghost" style="margin-top:9px" data-act="resumeno">Start again from Round 1</button></div>';
 }
 function playView(){
   const p=S.p,st=p.st;let h=topBar(p);UI.waiting=false;
+  if(UI.resume)return h+resumeView();
+  if(p.rchk===false)return h+'<div class="card c mut">Checking whether you have a saved game…</div>';
   if(p.phase==='result'&&p.rep)return h+resultView(p);
   if(st.r>=8&&p.phase!=='locked')return h+finalView(p);
   const r=st.r+1,R=ROUNDS[r-1];
@@ -595,383 +869,804 @@ function playView(){
   if(LIVE.ok===false){LIVE.ok=null;fetchCtrl().then(render);UI.waiting=true;return h+'<div class="card c mut">Connecting to the host…</div>';}
   if(LIVE.ok===null){UI.waiting=true;return h+'<div class="card c mut">Connecting to the host…</div>';}
   if(liveOn()&&!canOpen(r)){UI.waiting=true;return h+waitView(r);}
-  if(S.cfg&&S.cfg.l&&p.openedFor!==r){
-    return h+'<div class="card c"><div style="font-size:44px">'+R.emoji+'</div><h2>Round '+r+' · '+R.year+'</h2><p class="mut">Waiting for the host to open this round.<br>Enter the round key the host announces.</p><input type="text" id="okey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="openround">Open round '+r+'</button></div>'+portfolioCard(st)+goalsCard(st);
-  }
+  const cr=liveOn()?getCtrl().round:0;
+  if(cr>r&&cr<=8){if(catchUp(cr))return h+caughtNotice(S.p)+playBody(S.p,cr);}
+  return h+caughtNotice(p)+playBody(p,r);
+}
+function playBody(p,r){
+  const st=p.st,R=ROUNDS[r-1];let h='';
   if(!UI.alloc||UI.lastRound!==r){UI.alloc=currentWeights(st,r);UI.card=R.card?R.card.opts[0].k:null;UI.lastRound=r;}
+  if(UI.sentDeciding!==r){UI.sentDeciding=r;postStatus('deciding',r,R.card?'Reading the scenario · card "'+R.card.id+'"':'Reading the scenario');}
   const pv=previewFor(st,r);
-  h+='<div class="card hero"><div class="row"><div style="font-size:40px">'+R.emoji+'</div><div><div class="xs mut">Round '+r+' of 8 · '+R.year+'</div><h2>'+esc(R.title)+'</h2></div></div><p style="margin:8px 0 4px">'+esc(R.brief)+'</p><p class="sm mut" style="margin:0">💡 '+esc(R.hint)+'</p></div>';
+  h+='<div class="card hero"><div class="row"><div style="font-size:42px">'+R.emoji+'</div>'+
+    '<div><div class="xs mut">Round '+r+' of 8 · '+R.year+'</div><h2>'+esc(R.title)+'</h2></div></div>'+
+    '<p style="margin:10px 0 4px">'+esc(R.brief)+'</p><p class="sm mut" style="margin:0">💡 '+esc(R.hint)+'</p></div>';
   h+=portfolioCard(st)+goalsCard(st);
-  if(R.card){h+='<div class="card"><h3>'+R.card.title+'</h3>'+R.card.opts.map(o=>'<div class="opt '+(UI.card===o.k?'sel':'')+'" data-opt="'+o.k+'"><b>'+esc(o.label)+'</b><div class="xs mut">'+esc(o.sub)+'</div></div>').join('')+'</div>';}
+  if(R.card)h+='<div class="card"><h3>'+R.card.title+'</h3>'+R.card.opts.map(o=>
+    '<div class="opt '+(UI.card===o.k?'sel':'')+'" data-opt="'+o.k+'"><b>'+esc(o.label)+'</b><div class="xs mut">'+esc(o.sub)+'</div></div>').join('')+'</div>';
   h+='<div class="card"><div class="row sp"><h3>Allocate your money</h3><span class="xs mut" id="amt"></span></div>'+
-     '<p class="xs mut" style="margin:2px 0 6px">New money this year: '+inr(pv.add)+' surplus. Set where <b>everything</b> should sit before the year plays out.</p>'+
-     BK.map(k=>'<div class="sl"><div class="sm"><span class="dot b'+k+'"></span><b>'+BEMO[k]+' '+({L:'Liquid',D:'Debt',E:'Equity',G:'Gold'})[k]+'</b></div><input type="range" min="0" max="100" step="5" data-sl="'+k+'" id="sl'+k+'" value="'+UI.alloc[k]+'"><div class="v" id="v'+k+'">'+UI.alloc[k]+'%</div></div>').join('')+
-     '<div class="row wrap" style="margin-top:4px"><button class="btn sec sm" data-pre="safe">Play safe</button><button class="btn sec sm" data-pre="bal">Balanced</button><button class="btn sec sm" data-pre="grow">Growth</button><button class="btn ghost sm" data-pre="keep">Keep current</button></div>'+
-     '<div id="meters" style="margin-top:12px"></div></div>';
-  h+='<button class="btn acc" data-act="lock">🔒 Lock in my choices</button><p class="xs mut c">Once locked you cannot change them. No peeking at the market!</p>';
+     '<p class="xs mut" style="margin:3px 0 8px">New money this year: '+inr(pv.add)+' of savings. Set where <b>everything</b> sits before the year plays out.</p>'+
+     BK.map(k=>'<div class="sl"><div class="sm"><span class="dot b'+k+'"></span><b>'+BEMO[k]+' '+({L:'Liquid',D:'Debt',E:'Equity',G:'Gold'})[k]+'</b></div>'+
+       '<input type="range" min="0" max="100" step="5" data-sl="'+k+'" id="sl'+k+'" value="'+UI.alloc[k]+'" aria-label="'+BNAME[k]+'"><div class="v num" id="v'+k+'">'+UI.alloc[k]+'%</div></div>').join('')+
+     '<div class="row wrap" style="margin-top:6px"><button class="btn sec sm" data-pre="safe">Play safe</button><button class="btn sec sm" data-pre="bal">Balanced</button>'+
+     '<button class="btn sec sm" data-pre="grow">Growth</button><button class="btn ghost sm" data-pre="keep">Keep current</button></div>'+
+     '<div id="meters" style="margin-top:14px"></div></div>';
+  h+='<button class="btn acc" data-act="lock">🔒 Lock in my choices</button>'+
+     '<p class="xs mut c" style="margin-top:8px">Once locked you cannot change them. No peeking at the market!</p>';
   return h;
 }
-function meter(label,val,good,txt){const col=good?'g':(val>0.6?'y':'r');return '<div class="row sp sm"><span>'+label+'</span><span class="chip '+col+'">'+txt+'</span></div>';}
+function meter(label,val,good,txt){const col=good?'g':(val>0.6?'y':'r');return '<div class="row sp sm" style="margin:7px 0"><span style="flex:1;min-width:0">'+label+'</span><span class="chip '+col+'">'+txt+'</span></div>';}
 function liveDecision(){
   const p=S.p;if(!p||!UI.alloc)return;const st=p.st,r=st.r+1;if(r>8)return;
   BK.forEach(k=>{const v=$('#v'+k);if(v)v.textContent=UI.alloc[k]+'%';const s=$('#sl'+k);if(s&&+s.value!==UI.alloc[k])s.value=UI.alloc[k];});
   const pv=previewFor(st,r);const a=$('#amt');if(a)a.textContent='To allocate: '+inr(pv.T0);
   const m=$('#meters');if(!m)return;
   const safeOK=pv.safe>=1,divOK=pv.mx<=0.55,horOK=pv.cover>=1;
-  m.innerHTML=
-   meter('🛟 Emergency buffer ('+inr(CFG.buffer)+' = ~6 months)',pv.safe,safeOK,safeOK?'Covered':inr(pv.Ld)+' liquid')+
+  m.innerHTML=meter('🛟 Emergency buffer ('+inr(CFG.buffer)+' ≈ 6 months)',pv.safe,safeOK,safeOK?'Covered':inr(pv.Ld)+' liquid')+
    meter('🧺 Not all eggs in one basket',divOK?1:0.5,divOK,divOK?'Spread out':'Heavy in one bucket')+
-   (pv.N>0?meter('⏳ Goal money due within 2 years ('+inr(pv.N)+')',pv.cover,horOK,horOK?'Safe money ready':'Cash+Debt too thin'):meter('⏳ Goals due within 2 years',1,true,'None close by'))+
-   '<div class="xs mut" style="margin-top:6px">Switching cost on what you sell from Debt/Equity/Gold: about '+inr(pv.cost)+'</div>';
+   (pv.N>0?meter('⏳ Goal money due within 2 years ('+inr(pv.N)+')',pv.cover,horOK,horOK?'Safe money ready':'Cash + Debt too thin')
+          :meter('⏳ Goals due within 2 years',1,true,'None close by'))+
+   '<div class="xs mut" style="margin-top:8px">Switching cost on what you sell from Debt/Equity/Gold: about '+inr(pv.cost)+'</div>';
 }
 function applyPreset(k){
-  const p=S.p,st=p.st,r=st.r+1;
+  const st=S.p.st,r=st.r+1;
   UI.alloc=k==='safe'?{L:40,D:40,E:10,G:10}:k==='bal'?{L:20,D:30,E:40,G:10}:k==='grow'?{L:10,D:15,E:65,G:10}:currentWeights(st,r);
-  BK.forEach(x=>{});liveDecision();
+  liveDecision();noteDeciding();
 }
 function lockedView(p,r){
   const R=ROUNDS[r-1],a=p.pend.alloc;
-  return '<div class="card c"><div style="font-size:44px">🔒</div><h2>Choices locked</h2><p class="mut">'+R.emoji+' '+esc(R.title)+'</p>'+
-   '<div class="bar" style="margin:10px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+a[k]+'%"></i>').join('')+'</div>'+
+  return '<div class="card c pop"><div style="font-size:46px">🔒</div><h2>Choices locked</h2>'+
+   '<p class="mut">'+R.emoji+' '+esc(R.title)+'</p>'+
+   '<div class="bar" style="margin:12px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+a[k]+'%"></i>').join('')+'</div>'+
    '<div class="sm">'+BK.map(k=>BEMO[k]+' '+a[k]+'%').join(' · ')+'</div></div>'+
-   (S.cfg&&S.cfg.l?'<div class="card c"><p class="mut">Wait for the host to reveal the market.<br>Enter the reveal key.</p><input type="text" id="rkey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="reveal">Reveal the year</button></div>':(liveOn()&&!canReveal(r)?'<div class="card c"><p class="mut"><span class="live"></span>Locked in! Waiting for the host to reveal the market.<br>It will appear automatically.</p></div>':'<button class="btn acc" data-act="reveal">🎬 Reveal the year</button>'));
+   (liveOn()&&!canReveal(r)
+     ?'<div class="card c"><p class="mut" style="margin:0"><span class="live"></span>Waiting for the host to reveal the market. Your result appears automatically.</p></div>'
+     :'<button class="btn acc" data-act="reveal">🎬 Reveal the year</button>');
 }
 function resultView(p){
-  const rep=p.rep,r=rep.r,R=ROUNDS[r-1],st=p.st,sc=scoreOf(st);
-  const before=rep.afterRet; const L=lessonFor(r,rep,st);
-  let h='<div class="card hero pop"><div class="xs mut">Round '+r+' result · '+R.year+'</div><h2>'+R.emoji+' '+esc(R.headline)+'</h2><div class="big" style="margin-top:6px">'+inr(rep.nw)+'</div><div class="mut sm">net worth after this year</div></div>';
-  h+='<div class="card"><h3>How each bucket did</h3><table><tr><th>Bucket</th><th class="n">Return</th></tr>'+BK.map(k=>'<tr><td>'+BEMO[k]+' '+BNAME[k]+' <span class="xs mut">('+Math.round(rep.alloc[k]*100)+'%)</span></td><td class="n '+(rep.ret[k]>=0?'up':'dn')+'">'+pc(rep.ret[k]*100,1)+'</td></tr>').join('')+'</table><div class="xs mut" style="margin-top:6px">Inflation this year: '+R.infl+'%'+(rep.cost>1?' · switching cost paid: '+inr(rep.cost):'')+'</div></div>';
+  const rep=p.rep,r=rep.r,R=ROUNDS[r-1],st=p.st,sc=scoreOf(st),L=lessonFor(r,rep,st);
+  let h='<div class="card hero pop"><div class="xs mut">Round '+r+' result · '+R.year+'</div>'+
+    '<h2 style="margin:4px 0">'+R.emoji+' '+esc(R.headline)+'</h2>'+
+    '<div class="big num" data-count="'+Math.round(rep.nw)+'" data-fmt="inr">₹0</div>'+
+    '<div class="mut sm">net worth after this year</div></div>';
+  h+='<div class="card"><h3>How each bucket did</h3><table><tr><th>Bucket</th><th class="n">Your share</th><th class="n">Return</th></tr>'+
+    BK.map(k=>'<tr><td>'+BEMO[k]+' '+BNAME[k].split(' ')[0]+'</td><td class="n sm mut">'+Math.round(rep.alloc[k]*100)+'%</td>'+
+      '<td class="n '+(rep.ret[k]>=0?'up':'dn')+'">'+pc(rep.ret[k]*100,1)+'</td></tr>').join('')+'</table>'+
+    '<div class="xs mut" style="margin-top:8px">Inflation this year: '+R.infl+'%'+(rep.cost>1?' · switching cost paid: '+inr(rep.cost):'')+'</div></div>';
   let ev='';
-  if(rep.tipAmt>0)ev+='<div class="row sp" style="margin:6px 0"><span>💬 "Guaranteed 3x" tip</span><span class="dn">-'+inr(rep.tipAmt*0.8)+'</span></div>';
-  if(R.shock)ev+='<div class="row sp" style="margin:6px 0"><span>⚡ '+esc(R.shock.label.split(':')[0])+(rep.shockCost<R.shock.amt?' (cover helped)':'')+'</span><span class="dn">-'+inr(rep.shockCost)+'</span></div>';
-  if(rep.goalRes){const g=rep.goalRes;ev+='<div class="row sp" style="margin:6px 0"><span>'+g.g.emoji+' '+esc(g.g.name)+'</span><span class="'+(g.frac>=1?'up':'dn')+'">'+(g.frac>=1?'✓ funded ':Math.round(g.frac*100)+'% ')+inr(g.funded)+' / '+inr(g.need)+'</span></div>';}
-  if(ev)h+='<div class="card"><h3>Life happened</h3>'+ev+(rep.sq?'<div class="chip r">💥 Forced to sell equity/gold</div>':'')+'</div>';
+  if(rep.tipAmt>0)ev+='<div class="row sp" style="margin:7px 0"><span>💬 "Guaranteed 3x" tip</span><span class="dn">-'+inr(rep.tipAmt*0.8)+'</span></div>';
+  if(R.shock)ev+='<div class="row sp" style="margin:7px 0"><span>⚡ '+esc(R.shock.label.split(':')[0])+(rep.shockCost<R.shock.amt?' (cover helped)':'')+'</span><span class="dn">-'+inr(rep.shockCost)+'</span></div>';
+  if(rep.goalRes){const g=rep.goalRes;ev+='<div class="row sp" style="margin:7px 0"><span>'+g.g.emoji+' '+esc(g.g.name)+'</span>'+
+    '<span class="'+(g.frac>=1?'up':'dn')+'">'+(g.frac>=1?'✓ funded ':Math.round(g.frac*100)+'% ')+inr(g.funded)+' / '+inr(g.need)+'</span></div>';}
+  if(ev)h+='<div class="card warm"><h3>Life happened</h3>'+ev+(rep.sq?'<div class="chip r">💥 Forced to sell equity or gold</div>':'')+'</div>';
   const rs=rep.res;
   h+='<div class="card"><div class="row sp"><h3>Round resilience</h3><span class="pill">'+rs.total+'/100</span></div>'+
-   [['🛟 Safety net',rs.safety,40],['🧺 Diversification',rs.div,20],['⏳ Horizon match',rs.hor,20],['🧠 Behaviour',rs.beh,20]].map(x=>'<div class="sm" style="margin-top:6px">'+x[0]+' <b>'+x[1]+'</b>/'+x[2]+'<div class="mini"><i style="width:'+(x[1]/x[2]*100)+'%"></i></div></div>').join('')+
-   '<div style="margin-top:8px">'+(rep.panic?'<span class="chip r">😱 Panic sell</span>':'')+(rep.fomo?'<span class="chip r">🏃 FOMO chase</span>':'')+(rep.dip?'<span class="chip g">🛒 Dip buyer</span>':'')+(rep.steady?'<span class="chip g">🧘 Steady hand</span>':'')+(rep.turnPct>0.6?'<span class="chip y">🔄 Heavy churn</span>':'')+'</div></div>';
-  h+='<div class="lesson"><b>💡 Money Lesson</b><p>'+esc(L[0])+'</p><p>'+esc(L[1])+'</p></div>';
-  h+='<div class="card" style="margin-top:12px"><div class="grid2 c"><div><div class="xs mut">Wealth &amp; Goals</div><div class="big">'+sc.wg+'</div></div><div><div class="xs mut">Resilience</div><div class="big">'+sc.rs+'</div></div></div><div class="c b" style="margin-top:6px">Overall score: '+sc.sc+'</div></div>';
-  h+='<div id="syncst" class="xs mut c" style="margin-bottom:8px">'+esc(syncText())+'</div><button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy my score for the host</button><button class="btn" data-act="next">'+(r>=8?'See my final scorecard 🎉':'On to Year '+(r+1)+' →')+'</button>';
+   [['🛟 Safety net',rs.safety,40],['🧺 Diversification',rs.div,20],['⏳ Horizon match',rs.hor,20],['🧠 Behaviour',rs.beh,20]]
+    .map(x=>'<div class="sm" style="margin-top:8px">'+x[0]+' <b>'+x[1]+'</b>/'+x[2]+'<div class="mini"><i style="width:'+(x[1]/x[2]*100)+'%"></i></div></div>').join('')+
+   '<div style="margin-top:10px">'+(rep.panic?'<span class="chip r">😱 Panic sell</span>':'')+(rep.fomo?'<span class="chip r">🏃 FOMO chase</span>':'')+
+   (rep.dip?'<span class="chip g">🛒 Dip buyer</span>':'')+(rep.steady?'<span class="chip g">🧘 Steady hand</span>':'')+
+   (rep.turnPct>0.6?'<span class="chip y">🔄 Heavy churn</span>':'')+'</div></div>';
+  h+='<div class="lesson"><b>💡 Money Lesson</b><p>'+esc(L[0])+'</p><p>'+esc(L[1])+'</p></div><div style="height:12px"></div>';
+  h+='<div class="card"><div class="grid2 c"><div><div class="xs mut">Wealth &amp; Goals</div><div class="big num" data-count="'+sc.wg+'" data-dec="1">0</div></div>'+
+    '<div><div class="xs mut">Resilience</div><div class="big num" data-count="'+sc.rs+'" data-dec="1">0</div></div></div>'+
+    '<div class="c b" style="margin-top:8px">Overall score: '+sc.sc+'</div>'+
+    '<button class="btn sec sm" style="margin-top:10px;width:100%" data-act="showcalc">🧮 How is this calculated?</button></div>';
+  h+='<div id="syncst" class="xs mut c" style="margin-bottom:8px">'+esc(syncText())+'</div>'+
+     '<button class="btn" data-act="next">'+(r>=8?'See my final scorecard 🎉':'On to Year '+(r+1)+' →')+'</button>'+
+     '<button class="btn sec sm" style="margin-top:8px;width:100%" data-act="sharescore">📤 Copy my score for the host</button>';
   return h;
 }
 function awardsFor(p){
-  const a=[];if(p.dp>0)a.push('🛒 Dip Buyer');if(p.pn===0&&p.fo===0&&p.ti===0)a.push('🧘 Zen Master');if(p.ins)a.push('🛡️ Well Protected');if(p.c1==='C')a.push('🎁 Joy Maximiser');if(p.ti>=300000)a.push('🎰 Tip-Taker Gold Medal');if(p.ae>=70)a.push('🎢 Rollercoaster Rider');if(p.rs>=85)a.push('🏰 Fortress Finances');if(p.pn>0)a.push('😱 Knee-jerk Ninja');return a;
+  const a=[];if(p.dp>0)a.push('🛒 Dip Buyer');if(p.pn===0&&p.fo===0&&p.ti===0)a.push('🧘 Zen Master');
+  if(p.ins)a.push('🛡️ Well Protected');if(p.c1==='C')a.push('🎁 Joy Maximiser');if(p.ti>=300000)a.push('🎰 Tip-Taker Gold Medal');
+  if(p.ae>=70)a.push('🎢 Rollercoaster Rider');if(p.rs>=85)a.push('🏰 Fortress Finances');if(p.pn>0)a.push('😱 Knee-jerk Ninja');return a;
 }
 function finalView(p){
   const st=p.st,sc=scoreOf(st),pay=mkPayload(p.fam,p.name,st);
+  if(!UI.celebrated){UI.celebrated=true;setTimeout(()=>confetti(),350);}
   const bots=botScores().map(b=>({b:b.bot,sc:b.runs[7].sc.sc}));
-  let h='<div class="card hero c pop"><div style="font-size:44px">🏁</div><div class="mut">Final score</div><div class="big" style="font-size:56px">'+sc.sc+'</div><div class="mut">Wealth &amp; Goals '+sc.wg+' · Resilience '+sc.rs+'</div></div>';
-  h+='<div class="card"><h3>Goal report</h3>'+GOALS.map(g=>{const x=st.paid[g.id];return '<div class="row sp" style="margin:6px 0"><span>'+g.emoji+' '+esc(g.name)+'</span><span class="'+(x&&x.frac>=1?'up':'dn')+'">'+(x?Math.round(x.frac*100)+'%':'-')+'</span></div>';}).join('')+'<div class="xs mut">Net worth '+inr(total(st.h))+' · total wealth created '+inr(totalWealth(st))+'</div></div>';
-  h+='<div class="card"><h3>Versus the ghost families</h3><table>'+bots.concat([{b:{emoji:'🫵',name:'You'},sc:sc.sc}]).sort((a,b)=>b.sc-a.sc).map(x=>'<tr '+(x.b.name==='You'?'style="font-weight:800;background:#fff8dc"':'')+'><td>'+x.b.emoji+' '+esc(x.b.name)+'</td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
-  const aw=awardsFor(pay);h+='<div class="card"><h3>Your badges</h3>'+(aw.length?aw.map(x=>'<span class="chip p">'+x+'</span>').join(''):'<span class="mut">Play on, a badge is waiting.</span>')+'</div>';
-  h+='<div class="card"><h3>Remember these 4</h3><p class="sm">1. Time in the market beats timing the market.<br>2. Money needed soon should not ride the market.<br>3. Insurance + emergency fund protect compounding.<br>4. Raise your SIP when your income rises.</p></div>';
-  h+='<div id="syncst" class="xs mut c" style="margin-bottom:8px">'+esc(syncText())+'</div><button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy final score for the host</button><button class="btn ghost" data-act="again">🔁 Play again (practice)</button>';
-  return h;
-}
-function rulesView(){
-  const rows=BK.map(k=>{const d={L:['Safe, boring, always available','~5.5-6.5% (about inflation)'],D:['Steady, falls a bit when rates rise, gains when rates fall','~6-9.5%'],E:['Big long-term growth, scary drops','-20% to +30% a year'],G:['Hedge when inflation or fear rises','-2% to +20%']}[k];return '<tr><td>'+BEMO[k]+' <b>'+BNAME[k]+'</b></td><td class="sm">'+d[0]+'</td></tr>';}).join('');
-  return '<div class="top"><div class="brand">📖 How to play</div></div>'+
-  '<div class="card"><details open><summary>🎯 The goal</summary><p>Grow your family portfolio over 8 "years" (rounds) and meet 3 life goals, without panic moves. Start: ₹10,00,000 + ₹6,00,000 saved each year (₹50,000 a month).</p></details>'+
-  '<details><summary>🧺 The 4 buckets</summary><table>'+rows+'</table></details>'+
-  '<details><summary>🔁 Each round</summary><p>1) Host opens the round (a key may be needed).<br>2) Read the scenario and choose a life-card option if there is one.<br>3) Set your allocation across the 4 buckets (the whole portfolio, new savings included).<br>4) Lock in. Host reveals the market. See results and the Money Lesson.</p></details>'+
-  '<details><summary>🎯 Goals</summary><p>✈️ Holiday + car (₹5L, Year 3)<br>🎓 College / down-payment (₹18L, Year 6)<br>🌅 Freedom Fund (₹38L, Year 8)<br>Amounts are in today\'s money and grow with real inflation. Due goals are paid from Liquid first, then Debt, Gold, then Equity (selling has exit costs).</p></details>'+
-  '<details><summary>🧮 Scoring</summary><p><b>Overall = 60% Wealth &amp; Goals + 40% Resilience.</b></p><p>Wealth &amp; Goals = 60% goal funding (25/30/45 weights) + 40% total wealth versus Sharma-ji, a balanced reference family.</p><p>Resilience (average of rounds, 100 each): Safety net 40 (liquid vs 6 months of expenses), Diversification 20, Horizon match 20 (money for goals due in 2 years sits in Liquid/Debt), Behaviour 20.</p><p>Behaviour: panic selling -12, FOMO chasing -10, heavy churn -5, forced selling -8; steady hand +3, dip buying +6; life-card choices add or subtract points.</p></details>'+
-  '<details><summary>⚠️ Costs</summary><p>Switching: 0.5% of what you sell from Debt/Equity/Gold. Emergencies are paid from Liquid first.</p></details>'+
-  '<details><summary>👥 Couples &amp; leaderboards</summary><p>Same family name on two phones: family score = average of both partners. Boards: Family, Individual, Couple head-to-head. Ghost families (Sharma-ji, Gupta-ji, Verma-ji, Mehta-ji) play along.</p></details></div>';
-}
-function meView(){
-  const p=S.p;if(!p)return '';const st=p.st;
-  let h=topBar(p);
-  if(!st.r)return h+'<div class="card c mut">Play a round first to see your journey.</div>';
-  const ref=REF;const W=320,H=140;const pts=st.hist.map(x=>x.nw);const rp=ref.slice(0,st.r).map(x=>total(x.st.h));
-  const mx=Math.max(...pts,...rp)*1.05;const X=i=>20+i*(W-30)/Math.max(1,st.r-1||1);const Y=v=>H-14-v/mx*(H-24);
-  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(' ');
-  h+='<div class="card"><h3>Net worth vs Sharma-ji</h3><svg viewBox="0 0 '+W+' '+H+'" width="100%"><path d="'+line(rp)+'" fill="none" stroke="#9aa0c3" stroke-width="2" stroke-dasharray="4 3"/><path d="'+line(pts)+'" fill="none" stroke="#5b3df5" stroke-width="3"/>'+pts.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="#5b3df5"/>').join('')+'</svg><div class="xs mut">Purple: you · dashed: Sharma-ji</div></div>';
-  h+='<div class="card"><h3>Round by round</h3><table><tr><th>Year</th><th>Mix L/D/E/G</th><th class="n">Net worth</th><th class="n">Res.</th></tr>'+st.hist.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="sm">'+BK.map(k=>Math.round(x.alloc[k]*100)).join('/')+'</td><td class="n">'+inr(x.nw)+'</td><td class="n">'+st.res[i].total+'</td></tr>').join('')+'</table></div>';
+  let h='<div class="card hero c pop"><div style="font-size:46px">🏁</div><div class="mut">Final score</div>'+
+    '<div class="big num" style="font-size:58px" data-count="'+sc.sc+'" data-dec="1">0</div>'+
+    '<div class="mut">Wealth &amp; Goals '+sc.wg+' · Resilience '+sc.rs+'</div></div>';
+  h+='<div class="card"><h3>Goal report</h3>'+GOALS.map(g=>{const x=st.paid[g.id];
+    return '<div class="row sp" style="margin:8px 0"><span>'+g.emoji+' '+esc(g.name)+'</span>'+
+      '<span class="'+(x&&x.frac>=1?'up':'dn')+'">'+(x?Math.round(x.frac*100)+'%':'-')+'</span></div>';}).join('')+
+    '<div class="xs mut">Net worth '+inr(total(st.h))+' · total wealth created '+inr(totalWealth(st))+'</div></div>';
+  h+='<div class="card"><h3>Versus the ghost families</h3><table>'+
+    bots.concat([{b:{emoji:'🫵',name:'You'},sc:sc.sc}]).sort((a,b)=>b.sc-a.sc)
+    .map(x=>'<tr class="'+(x.b.name==='You'?'me':'')+'"><td>'+x.b.emoji+' '+esc(x.b.name)+'</td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
+  const aw=awardsFor(pay);
+  h+='<div class="card"><h3>Your badges</h3>'+(aw.length?aw.map(x=>'<span class="chip p">'+x+'</span>').join(''):'<span class="mut">Play on, a badge is waiting.</span>')+'</div>';
+  h+='<div class="card warm"><h3>Remember these four</h3><p class="sm" style="margin:8px 0 0">1. Time in the market beats timing the market.<br>'+
+    '2. Money needed soon should not ride the market.<br>3. Insurance and an emergency fund protect compounding.<br>4. Raise your SIP when your income rises.</p></div>';
+  h+='<div id="syncst" class="xs mut c" style="margin-bottom:8px">'+esc(syncText())+'</div>'+
+     '<button class="btn sec" style="margin-bottom:8px" data-act="showcalc">🧮 See my full score breakdown</button>'+
+     '<button class="btn sec" style="margin-bottom:8px" data-act="sharescore">📤 Copy final score for the host</button>'+
+     '<button class="btn ghost" data-act="again">🔁 Play again (practice)</button>';
   return h;
 }
 
-/* ----- cloud sync (player -> Google Sheet) ----- */
-function syncText(){const p=S.p;if(!p||!S.cfg||!S.cfg.u)return '';
-  if(p.outbox&&p.outbox.length)return p.fail?'☁️ Could not reach the host sheet. Will retry; or use the copy button below.':'☁️ Sending your score to the host…';
-  return p.sent?'☁️ Score sent to the host ✓':'';}
+/* ---------- the score calculator ---------- */
+function scoreDetail(st){
+  const goals=[];let avail=total(st.h);
+  GOALS.slice().sort((a,b)=>a.due-b.due).forEach(g=>{
+    const w=CFG.goalWeights[g.id];let f,need,have,note;
+    if(st.paid[g.id]){const x=st.paid[g.id];f=x.frac;need=x.cost;have=x.funded;note=f>=0.999?'Paid in full in Year '+g.due:'Short when it fell due in Year '+g.due;}
+    else{need=g.base*(st.r>0?inflIdx(st.r):1);have=Math.min(avail,need);f=clamp(avail/need,0,1);avail-=have;
+      note=f>=0.999?'Fully covered by what you hold today':'Covered so far by what you hold today';}
+    goals.push({g,w,f,need,have,note,pts:w*f});
+  });
+  const gs=goals.reduce((s,x)=>s+x.pts,0);
+  const ref=REF&&st.r?REF[st.r-1].tw:0, tw=totalWealth(st), ratio=ref?tw/ref:0, ws=wealthScore(st);
+  const n=st.res.length||1,avg=k=>Math.round(st.res.reduce((s,x)=>s+x[k],0)/n*10)/10;
+  const res={safety:avg('safety'),div:avg('div'),hor:avg('hor'),beh:avg('beh'),total:avg('total')};
+  const sc=scoreOf(st);
+  return {goals,gs,tw,ref,ratio,ws,res,sc};
+}
+function calcView(st){
+  const d=scoreDetail(st);
+  let h='<div class="card hero c"><div class="mut">Overall score</div><div class="big">'+d.sc.sc+'</div>'+
+    '<div class="sm mut">0.6 × Wealth &amp; Goals ('+d.sc.wg+') + 0.4 × Resilience ('+d.sc.rs+')</div></div>';
+  h+='<div class="card"><div class="row sp"><h3>1 · Goal readiness</h3><span class="pill">'+Math.round(d.gs)+'/100</span></div>'+
+    '<p class="xs mut" style="margin:4px 0 8px">Each goal carries a weight. Goals already due use what you actually paid; goals still ahead use what you hold now, set aside in due-date order.</p>'+
+    '<table><tr><th>Goal</th><th class="n">Funded</th><th class="n">Points</th></tr>'+
+    d.goals.map(x=>'<tr><td>'+x.g.emoji+' '+esc(x.g.name.split('/')[0].trim())+'<div class="xs mut">'+inr(x.have)+' of '+inr(x.need)+' · '+esc(x.note)+'</div></td>'+
+      '<td class="n">'+Math.round(x.f*100)+'%</td><td class="n b">'+x.pts.toFixed(1)+'<span class="xs mut">/'+x.w+'</span></td></tr>').join('')+'</table></div>';
+  h+='<div class="card"><div class="row sp"><h3>2 · Wealth built</h3><span class="pill">'+d.ws+'/100</span></div>'+
+    '<p class="xs mut" style="margin:4px 0 8px">Measured against Sharma-ji, the balanced reference family. 75% of his wealth scores 0, matching him scores 100.</p>'+
+    '<div class="row sp sm"><span>Your total wealth (portfolio + goals paid)</span><b>'+inr(d.tw)+'</b></div>'+
+    '<div class="row sp sm"><span>Sharma-ji at the same point</span><b>'+inr(d.ref)+'</b></div>'+
+    '<div class="row sp sm"><span>Ratio</span><b>'+Math.round(d.ratio*100)+'%</b></div>'+
+    '<div class="mini" style="margin-top:8px"><i style="width:'+d.ws+'%"></i></div></div>';
+  h+='<div class="card"><div class="row sp"><h3>3 · Resilience</h3><span class="pill">'+d.res.total+'/100</span></div>'+
+    '<p class="xs mut" style="margin:4px 0 8px">The average of every round you have played.</p>'+
+    [['🛟 Safety net','liquid cash vs '+inr(CFG.buffer)+' (≈6 months)',d.res.safety,40],
+     ['🧺 Diversification','how far from putting it all in one bucket',d.res.div,20],
+     ['⏳ Horizon match','safe money ready for goals due within 2 years',d.res.hor,20],
+     ['🧠 Behaviour','panic, FOMO, churn, and the life-card choices',d.res.beh,20]]
+    .map(x=>'<div style="margin-top:10px"><div class="row sp sm"><span>'+x[0]+'</span><b>'+x[2]+'/'+x[3]+'</b></div>'+
+      '<div class="xs mut">'+x[1]+'</div><div class="mini"><i style="width:'+(x[2]/x[3]*100)+'%"></i></div></div>').join('')+'</div>';
+  h+='<div class="card"><h3>Putting it together</h3><p class="sm" style="margin:8px 0 0">'+
+    'Wealth &amp; Goals = 0.6 × '+Math.round(d.gs)+' + 0.4 × '+d.ws+' = <b>'+d.sc.wg+'</b><br>'+
+    'Overall = 0.6 × '+d.sc.wg+' + 0.4 × '+d.res.total+' = <b>'+d.sc.sc+'</b></p></div>';
+  return h;
+}
+
+/* ---------- player: board, journey, rules ---------- */
+function pboardView(){
+  const p=S.p;let h=topBar(p);
+  const c=getCtrl();
+  if(c&&c.lb===false)return h+'<div class="card c mut">🙈 The host has hidden the leaderboard for now.</div>';
+  const ent={};(UI.pb||[]).forEach(x=>{const k=fkey(x.f)+'|'+fkey(x.n);(ent[k]=ent[k]||{})[x.r]=x;});
+  const R=maxRoundIn(ent);
+  if(!R)return h+'<div class="card c mut">No scores yet. Finish a round and check back! 🏁</div>';
+  const fb=famBoard(R,ent,[]).filter(f=>f.n>0),mine=fkey(p.fam);
+  const pos=fb.findIndex(f=>fkey(f.name)===mine)+1;
+  h+='<div class="card hero c"><div class="mut">After round '+R+'</div><div class="big">'+(pos?'#'+pos:'—')+'</div>'+
+    '<div class="mut">'+esc(p.fam)+' of '+fb.length+' famil'+(fb.length===1?'y':'ies')+'</div></div>';
+  h+='<div class="card"><h3>Family leaderboard</h3><table><tr><th>#</th><th>Family</th><th class="n">Score</th></tr>'+
+    fb.map((f,i)=>'<tr class="'+(fkey(f.name)===mine?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td class="n">'+f.sc+'</td></tr>').join('')+'</table></div>';
+  const ind=playersAt(R,ent).slice().sort((a,b)=>b.sc-a.sc);
+  h+='<div class="card"><h3>Top individuals</h3><table>'+ind.slice(0,6).map((x,i)=>
+    '<tr class="'+(fkey(x.n)===fkey(p.name)&&fkey(x.f)===mine?'me':'')+'"><td>'+(i+1)+'</td><td>'+esc(x.n)+
+    ' <span class="xs mut">'+esc(x.f)+'</span></td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
+  return h+'<p class="xs mut c">Updates every few seconds.</p>';
+}
+function meView(){
+  const p=S.p;if(!p)return '';const st=p.st;let h=topBar(p);
+  if(!st.r)return h+'<div class="card c mut">Play a round first to see your journey.</div>';
+  if(UI.calc)return h+'<button class="btn sec sm" style="margin-bottom:10px" data-act="hidecalc">← Back to my journey</button>'+calcView(st);
+  const W=320,H=150,pts=st.hist.map(x=>x.nw),rp=REF.slice(0,st.r).map(x=>total(x.st.h));
+  const mx=Math.max.apply(null,pts.concat(rp))*1.06;
+  const X=i=>18+i*(W-28)/Math.max(1,st.r-1||1),Y=v=>H-16-v/mx*(H-28);
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(' ');
+  h+='<div class="card"><h3>Net worth vs Sharma-ji</h3>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="margin-top:6px"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">'+
+    '<stop offset="0%" stop-color="#8b7bff" stop-opacity=".5"/><stop offset="100%" stop-color="#8b7bff" stop-opacity="0"/></linearGradient></defs>'+
+    (pts.length>1?'<path d="'+line(pts)+'L'+X(pts.length-1)+','+(H-16)+'L'+X(0)+','+(H-16)+'Z" fill="url(#lg)"/>':'')+
+    '<path d="'+line(rp)+'" fill="none" stroke="#a7aad4" stroke-width="2" stroke-dasharray="4 4"/>'+
+    '<path d="'+line(pts)+'" fill="none" stroke="#8b7bff" stroke-width="3" stroke-linejoin="round"/>'+
+    pts.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.6" fill="#34e3a4"/>').join('')+'</svg>'+
+    '<div class="xs mut">Violet line: you · dashed: Sharma-ji</div></div>';
+  h+='<div class="card"><h3>Round by round</h3><table><tr><th>Year</th><th>Mix L/D/E/G</th><th class="n">Net worth</th><th class="n">Resil.</th></tr>'+
+    st.hist.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="sm">'+BK.map(k=>Math.round(x.alloc[k]*100)).join('/')+'</td>'+
+      '<td class="n">'+inr(x.nw)+'</td><td class="n">'+st.res[i].total+'</td></tr>').join('')+'</table></div>';
+  h+='<button class="btn sec" data-act="showcalc">🧮 Open the score calculator</button>';
+  return h;
+}
+function rulesView(){
+  const rows=BK.map(k=>{const d={L:'Safe, boring, always available. About 5.5–6.5% a year.',
+    D:'Steady. Gains when rates fall, dips when they rise. About 6–9.5%.',
+    E:'Big long-term growth, scary drops. −20% to +30% in a year.',
+    G:'A hedge when inflation or fear rises. −2% to +20%.'}[k];
+    return '<tr><td>'+BEMO[k]+' <b>'+BNAME[k]+'</b></td><td class="sm">'+d+'</td></tr>';}).join('');
+  return '<div class="top"><div class="brand">📖 How to play</div></div>'+
+  '<div class="card"><details open><summary>🎯 The goal</summary><p class="sm">Grow your family portfolio over 8 "years" and meet 3 life goals, without panic moves. You start with ₹10,00,000 and save ₹6,00,000 a year (₹50,000 a month).</p></details>'+
+  '<details><summary>🧺 The four buckets</summary><table>'+rows+'</table></details>'+
+  '<details><summary>🔁 Each round</summary><p class="sm">1. The host opens the round and everyone\'s phone follows.<br>2. Read the scenario and pick a life-card option if there is one.<br>3. Set your allocation across the four buckets — the whole portfolio, new savings included.<br>4. Lock in. The host reveals the market, and you see your result and the Money Lesson.</p></details>'+
+  '<details><summary>🎯 The goals</summary><p class="sm">✈️ Holiday and car refresh — ₹5 lakh, Year 3<br>🎓 College or down-payment — ₹18 lakh, Year 6<br>🌅 Freedom Fund — ₹38 lakh, Year 8<br><br>Amounts are in today\'s money and grow with the inflation in the game. A goal that falls due is paid from Liquid first, then Debt, Gold and Equity. Selling the last three carries an exit cost.</p></details>'+
+  '<details><summary>🧮 Scoring</summary><p class="sm"><b>Overall = 60% Wealth &amp; Goals + 40% Resilience.</b></p>'+
+  '<p class="sm">Wealth &amp; Goals = 60% goal funding (weights 25, 30 and 45) + 40% total wealth against Sharma-ji, the balanced reference family.</p>'+
+  '<p class="sm">Resilience averages every round, out of 100: Safety net 40, Diversification 20, Horizon match 20, Behaviour 20.</p>'+
+  '<p class="sm">Behaviour starts at 16. Panic selling −12, FOMO chasing −10, heavy churn −5, forced selling −8. Steady hand +3, buying the dip +6. Life-card choices add or subtract too.</p>'+
+  '<p class="sm">Open the 🧮 calculator in the Journey tab to see your own numbers.</p></details>'+
+  '<details><summary>⚠️ Costs</summary><p class="sm">Switching costs 0.5% of whatever you sell out of Debt, Equity or Gold. Emergencies are always paid from Liquid first.</p></details>'+
+  '<details><summary>👥 Couples and leaderboards</summary><p class="sm">Two phones with the same family name make one family: the family score is the average of both partners. There are three boards — Family, Individual and Couple head-to-head — and four ghost families play along for comparison.</p></details></div>';
+}
+
+/* ---------- sending scores to the sheet ---------- */
+function syncText(){
+  const p=S.p;if(!p||!S.cfg||!S.cfg.g)return '';
+  if(p.outbox&&p.outbox.length)return p.fail?'⚠️ Could not reach the host. Retrying; you can also copy your score below.':'☁️ Sending your score to the host…';
+  return p.sent?'☁️ Score sent to the host ✓':'';
+}
 function updSync(){const e=document.getElementById('syncst');if(e)e.textContent=syncText();}
 function flushOutbox(){
-  const p=S.p;if(!p||!S.cfg||!S.cfg.u||!p.outbox||!p.outbox.length)return;
+  const p=S.p;if(!p||!S.cfg||!S.cfg.g||!p.outbox||!p.outbox.length)return;
   p.outbox.slice().forEach(pl=>{
-    let ok=false;
     try{
-      fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:S.cfg.s,p:pl})})
+      fetch(S.cfg.u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({key:S.cfg.g,p:pl})})
       .then(()=>{p.outbox=p.outbox.filter(x=>x.r!==pl.r);p.sent=(p.sent||0)+1;p.fail=false;save();updSync();})
       .catch(()=>{p.fail=true;updSync();});
     }catch(e){p.fail=true;}
   });
 }
-/* ----- actions (player) ----- */
+
+/* ---------- player actions ---------- */
 const ACT={};
-ACT.goplayer=()=>{S.role='player';if(!S.p)S.p=null;save();render();};
+ACT.goplayer=()=>{S.role='player';save();render();};
 ACT.gohost=()=>{S.role='host';save();render();};
 ACT.home=()=>{S.role='home';HOSTOK=false;try{sessionStorage.removeItem('kwq_h');}catch(e){}save();render();};
-ACT.applycode=()=>{const v=($('#gc')||{}).value||'';try{const c=b64d(v.trim());if(!c.f)throw 0;S.cfg=c;UI.gc=v;save();render();toast('Game code accepted');}catch(e){toast('That code did not work');}};
-ACT.join=()=>{const fam=norm(($('#fam')||{}).value),name=norm(($('#pname')||{}).value);if(!fam||!name){toast('Please add family and name');return;}
-  S.p=newPlayer(fam,name);UI.alloc=null;UI.lastRound=null;save();render();};
-ACT.openround=()=>{const r=S.p.st.r+1;const k=(($('#okey')||{}).value||'').trim();if(k===roundKey(S.cfg.s,r,'O')){S.p.openedFor=r;save();render();}else toast('Wrong key. Ask the host.');};
-ACT.lock=()=>{const p=S.p,r=p.st.r+1;p.pend={alloc:{...UI.alloc},card:UI.card};p.phase='locked';save();render();scTop();postStatus('locked',r);};
-ACT.reveal=()=>{const p=S.p,r=p.st.r+1;if(S.cfg&&S.cfg.l){const k=(($('#rkey')||{}).value||'').trim();if(k!==roundKey(S.cfg.s,r,'R')){toast('Wrong key. Wait for the host.');return;}}
-  doReveal();render();scTop();};
-function doReveal(){const p=S.p;const res=playRound(p.st,p.pend.alloc,p.pend.card);p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;
-  if(S.cfg&&S.cfg.u){p.outbox=(p.outbox||[]).filter(x=>x.r!==res.rep.r);p.outbox.push(mkPayload(p.fam,p.name,p.st));}
-  save();flushOutbox();postStatus('done',res.rep.r);}
-ACT.next=()=>{flushOutbox();S.p.phase='play';S.p.rep=null;UI.lastRound=null;save();LIVE.ok=false;render();scTop();};
+ACT.rediscover=()=>{DISC.done=false;DISC.none=false;DISC.err=false;render();discover();};
+ACT.changename=()=>{S.p=null;UI.pinmsg='';save();render();};
+ACT.join=()=>{
+  const fam=norm(($('#fam')||{}).value),name=norm(($('#pname')||{}).value);
+  if(!fam||!name){toast('Please fill in both the family name and your name');return;}
+  S.p=newPlayer(fam,name);UI.alloc=null;UI.lastRound=null;UI.pinmsg='';save();render();
+  postStatus('pending',0,'Waiting for the host code');
+};
+ACT.pinenter=async()=>{
+  const bx=pinBoxes(),v=bx.map(x=>x.value).join(''),m=$('#pinmsg');
+  if(v.length<6){UI.pinmsg='Enter all 6 digits';if(m){m.style.color='#ff7b8a';m.textContent=UI.pinmsg;}return;}
+  if(m){m.style.color='#a7aad4';m.textContent='Checking with the host…';}
+  try{
+    const j=await getJSON('key='+encodeURIComponent(S.cfg.g)+'&auth='+sha256(S.cfg.g+':'+v));
+    if(j&&j.ok&&j.auth){
+      S.p.authed=true;S.p.rchk=false;UI.pinmsg='';save();buzz(40);LIVE.ok=false;render();scTop();
+      postStatus('joined',0,'Entered the game');fetchCtrl().then(render);checkResume();
+    }else{
+      const o=$('#otp');if(o){o.className='otp bad';setTimeout(()=>{o.className='otp';},500);}
+      bx.forEach(x=>{x.value='';x.classList.remove('filled');});bx[0].focus();buzz([40,60,40]);
+      UI.pinmsg='That code is not right. Ask the host to read it again.';
+      if(m){m.style.color='#ff7b8a';m.textContent=UI.pinmsg;}
+    }
+  }catch(e){if(m){m.style.color='#ff7b8a';m.textContent='Could not reach the host. Check your internet and try again.';}}
+};
+ACT.lock=()=>{
+  const p=S.p,r=p.st.r+1;p.pend={alloc:{...UI.alloc},card:UI.card,r:r};p.phase='locked';
+  save();render();scTop();buzz(30);clearTimeout(_nt);saveState();
+  postStatus('locked',r,'Locked in: L'+p.pend.alloc.L+' D'+p.pend.alloc.D+' E'+p.pend.alloc.E+' G'+p.pend.alloc.G);
+};
+ACT.reveal=()=>{doReveal();render();scTop();};
+function doReveal(){
+  const p=S.p;
+  if(!p.pend||(p.pend.r&&p.pend.r!==p.st.r+1)){p.pend=null;p.phase='play';UI.lastRound=null;save();return;} /* the round moved under them */
+  const res=playRound(p.st,p.pend.alloc,p.pend.card);
+  p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;
+  if(S.cfg&&S.cfg.g){p.outbox=(p.outbox||[]).filter(x=>x.r!==res.rep.r);p.outbox.push(mkPayload(p.fam,p.name,p.st));}
+  save();flushOutbox();saveState();postStatus('done',res.rep.r,'Saw the result · score '+scoreOf(p.st).sc);
+}
+ACT.next=()=>{flushOutbox();S.p.phase='play';S.p.rep=null;S.p.caught=null;UI.lastRound=null;save();LIVE.ok=false;render();scTop();};
 ACT.sharescore=()=>{const p=S.p;copy(shareText(mkPayload(p.fam,p.name,p.st)));};
-ACT.again=()=>{const p=S.p;S.p=newPlayer(p.fam,p.name);UI.lastRound=null;save();render();};
+ACT.again=()=>{const p=S.p;const np=newPlayer(p.fam,p.name);np.authed=true;S.p=np;UI.lastRound=null;UI.celebrated=false;save();render();};
+ACT.resumeyes=()=>{
+  const d=UI.resume,p=S.p;p.st=d.st;p.phase=d.phase||'play';p.pend=d.pend||null;p.sent=d.sent||0;p.caught=null;
+  if(p.phase==='result')p.phase='play';
+  UI.resume=null;UI.lastRound=null;UI.sentDeciding=null;UI.sentWaiting=null;LIVE.ok=false;
+  save();render();scTop();toast('Resumed at round '+p.st.r);
+};
+ACT.resumeno=()=>{UI.resume=null;save();render();saveState();toast('Starting fresh');};
+ACT.showcalc=()=>{UI.calc=true;UI.tab='me';save();render();scTop();};
+ACT.hidecalc=()=>{UI.calc=false;render();scTop();};
 
-/* ===== UI: host console, finale, render ===== */
+/* ---------- PIN boxes ---------- */
+function pinBoxes(){return Array.prototype.slice.call(document.querySelectorAll('[data-pin]'));}
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.pin===undefined)return;
+  t.value=t.value.replace(/\D/g,'').slice(-1);
+  t.classList.toggle('filled',!!t.value);
+  const bx=pinBoxes(),i=+t.dataset.pin;
+  if(t.value&&i<5)bx[i+1].focus();
+  if(bx.every(x=>x.value))ACT.pinenter();
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.pin===undefined)return;const bx=pinBoxes(),i=+t.dataset.pin;
+  if(e.key==='Backspace'&&!t.value&&i>0){bx[i-1].value='';bx[i-1].classList.remove('filled');bx[i-1].focus();}
+  else if(e.key==='ArrowLeft'&&i>0)bx[i-1].focus();
+  else if(e.key==='ArrowRight'&&i<5)bx[i+1].focus();
+  else if(e.key==='Enter')ACT.pinenter();
+});
+document.addEventListener('paste',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.pin===undefined)return;
+  const d=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,6);
+  if(!d)return;e.preventDefault();
+  pinBoxes().forEach((x,i)=>{x.value=d[i]||'';x.classList.toggle('filled',!!x.value);});
+  if(d.length===6)ACT.pinenter();else pinBoxes()[Math.min(d.length,5)].focus();
+});
+
+/* ===== UI part 2: host console, finale, render ===== */
 const H=()=>S.host;
-function ensureSalt(){if(!H().salt){H().salt=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10).toUpperCase();}}
-function gameCode(){ensureSalt();return b64e({f:H().fams,s:H().salt,l:H().lock?1:0,u:H().url||''});}
+function gameCode(){const hh=H();if(!hh.pin)hh.pin=pin6();return hh.pin;}
+function gameId(){const hh=H();if(!hh.gid)hh.gid=gid6();return hh.gid;}
+function hostBoot(){ /* each host session owns a game id (for the sheet) and a 6-digit PIN (for players) */
+  const hh=H();
+  if(!hh.gid||!hh.pin){hh.gid=gid6();hh.pin=pin6();hh.opened=false;hh.ctrl=null;hh.status=[];hh.entries={};hh.wa={};save();}
+  if(!hh.opened&&hh.url){hh.opened=true;save();openGame();}
+}
+async function openGame(){
+  const hh=H();
+  const ctrl={live:true,round:0,phase:'lobby',lb:true,fams:hh.fams||[]};
+  hh.ctrl=ctrl;save();
+  try{await fetch(hh.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'newgame',hk:PIN_HASH,gid:hh.gid,pin:hh.pin,fams:hh.fams||[],ctrl})});}catch(e){}
+  setTimeout(()=>{syncSheet(true).then(()=>render());},1500);
+}
+function inviteMsg(){
+  const url=location.href.split('#')[0].split('?')[0];
+  return '🪙 *Kitty Wealth Quest*\n1) Open: '+url+'\n2) Tap "I am a player"\n3) Enter your family name and your name\n4) I will read out the 6-digit code when we start.\n\nBoth partners should type the family name exactly the same way.';
+}
 function addEntry(p){const k=fkey(p.f)+'|'+fkey(p.n);const e=H().entries[k]||(H().entries[k]={});e[p.r]=p;}
 function overlay(html){const o=document.createElement('div');o.className='overlay';o.innerHTML=html;document.body.appendChild(o);return o;}
 let _bots=null;function bots(){if(!_bots)_bots=botScores();return _bots;}
 
-/* ---- board data ---- */
+/* ---------- board data ---------- */
 function maxRound(){let m=0;Object.values(H().entries).forEach(e=>Object.keys(e).forEach(r=>m=Math.max(m,+r)));return m;}
 function maxRoundIn(ent){let m=0;Object.values(ent).forEach(e=>Object.keys(e).forEach(r=>m=Math.max(m,+r)));return m;}
 function playersAt(R,ent){ent=ent||H().entries;
-  const out=[];Object.values(ent).forEach(e=>{const rs=Object.keys(e).map(Number).filter(r=>r<=R).sort((a,b)=>b-a);if(rs.length)out.push(e[rs[0]]);});return out;
-}
+  const out=[];Object.values(ent).forEach(e=>{const rs=Object.keys(e).map(Number).filter(r=>r<=R).sort((a,b)=>b-a);if(rs.length)out.push(e[rs[0]]);});return out;}
 function famBoard(R,ent,fams){
   const map={};
   (fams||H().fams||[]).forEach(f=>{if(norm(f))map[fkey(f)]={name:norm(f),m:[]};});
   playersAt(R,ent).forEach(p=>{const k=fkey(p.f);(map[k]||(map[k]={name:p.f,m:[]})).m.push(p);});
-  return Object.values(map).map(f=>{const n=f.m.length;const avg=x=>n?Math.round(f.m.reduce((s,p)=>s+p[x],0)/n*10)/10:0;return {name:f.name,m:f.m,n,sc:avg('sc'),gs:avg('gs'),ws:avg('ws'),rs:avg('rs'),nw:n?Math.round(f.m.reduce((s,p)=>s+p.nw,0)/n):0};}).sort((a,b)=>(b.n>0)-(a.n>0)||b.sc-a.sc);
+  return Object.values(map).map(f=>{const n=f.m.length;const avg=x=>n?Math.round(f.m.reduce((s,p)=>s+(p[x]||0),0)/n*10)/10:0;
+    return {name:f.name,m:f.m,n,sc:avg('sc'),gs:avg('gs'),ws:avg('ws'),rs:avg('rs'),nw:n?Math.round(f.m.reduce((s,p)=>s+p.nw,0)/n):0};})
+    .sort((a,b)=>(b.n>0)-(a.n>0)||b.sc-a.sc);
 }
-function botRows(R){if(!R)return [];return bots().map(b=>{const x=b.runs[R-1];return {bot:true,name:b.bot.emoji+' '+b.bot.name,sc:x.sc.sc,gs:x.sc.gs,ws:x.sc.ws,rs:x.sc.rs,nw:Math.round(x.nw)};});}
+function botRows(R){if(!R)return [];return bots().map(b=>{const x=b.runs[R-1];
+  return {bot:true,name:b.bot.emoji+' '+b.bot.name,sc:x.sc.sc,gs:x.sc.gs,ws:x.sc.ws,rs:x.sc.rs,nw:Math.round(x.nw)};});}
 
+/* ---------- host: live control ---------- */
+function playerSet(){
+  const m={};
+  Object.keys(H().entries).forEach(k=>{const e=H().entries[k],rs=Object.keys(e);const p=e[rs[0]];
+    m[k]={f:p.f,n:p.n,max:Math.max.apply(null,rs.map(Number))};});
+  (H().status||[]).forEach(s=>{const k=fkey(s.f)+'|'+fkey(s.n);
+    m[k]=m[k]||{f:s.f,n:s.n,max:0};m[k].st=s;});
+  return m;
+}
+async function setCtrl(patch){
+  const hh=H();gameId();
+  const c=Object.assign({live:true,round:0,phase:'lobby',lb:true,fams:hh.fams||[]},hh.ctrl||{},patch,{ts:Date.now()});
+  hh.ctrl=c;save();render();
+  try{await fetch(hh.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({action:'ctrl',key:hh.gid,hk:PIN_HASH,ctrl:c})});toast('Sent to every phone ✓');}
+  catch(e){toast('Could not reach the sheet');}
+}
+function nextStep(c){
+  const r=c.round,ph=c.phase;
+  if(!c.live||r===0||ph==='lobby')return {label:'▶  Start the game — open Round 1',patch:{live:true,round:1,phase:'open'}};
+  if(ph==='open')return {label:'🎬  Reveal Round '+r+' to everyone',patch:{phase:'reveal'}};
+  if(ph==='reveal'&&r<8)return {label:'➡  Open Round '+(r+1)+': '+ROUNDS[r].title,patch:{round:r+1,phase:'open'}};
+  if(ph==='reveal'&&r>=8)return {label:'🎉  Game over — show the Grand Finale',patch:{phase:'final'},finale:true};
+  return {label:'🎉  Replay the Grand Finale',patch:{},finale:true};
+}
+const ST_LBL={pending:['⏳','Waiting for the code'],joined:['👋','In the lobby'],waiting:['⏳','Waiting for the round'],
+  deciding:['✏️','Deciding'],locked:['🔒','Locked in'],done:['✅','Saw the result']};
+function ago(t){if(!t)return '';const s=Math.max(0,Math.round((Date.now()-t)/1000));
+  return s<10?'just now':s<60?s+'s ago':Math.round(s/60)+' min ago';}
+function rowState(p,r){
+  const s=p.st||null;let state=s?s.state:'done',rr=s?+s.r:p.max,d=s?(s.d||''):'';
+  if(p.max>rr||(!s&&p.max)){state='done';rr=p.max;d='';}
+  return {state,r:rr,d,t:s?s.t:0};
+}
+function rosterCard(c,ps){
+  const rows=Object.keys(ps).map(k=>ps[k]).sort((a,b)=>(a.f+a.n).localeCompare(b.f+b.n));
+  if(!rows.length)return '<div class="card c sm mut">👀 Nobody has joined yet. Share the link — players appear here the moment they type their name.</div>';
+  return '<div class="card"><div class="row sp"><h3>Players ('+rows.length+')</h3><span class="xs mut"><span class="live"></span>live</span></div>'+
+   '<table class="rost"><tr><th>Player</th><th>Round</th><th>Doing now</th><th></th></tr>'+
+   rows.map(p=>{
+     const x=rowState(p,c.round);const L=ST_LBL[x.state]||['•',x.state];
+     const behind=c.live&&c.round>0&&x.state!=='pending'&&x.r<c.round&&x.state!=='waiting';
+     const title=x.r>0?ROUNDS[x.r-1].title:'—';
+     return '<tr class="st-'+esc(x.state)+'"><td><b>'+esc(p.n)+'</b><div class="xs mut">'+esc(p.f)+'</div></td>'+
+      '<td class="sm">'+(x.r>0?'<b>R'+x.r+'</b><div class="xs mut">'+esc(title)+'</div>':'<span class="mut">Lobby</span>')+'</td>'+
+      '<td class="sm"><span class="stdot"></span>'+L[1]+(behind?' <span class="chip y">behind</span>':'')+
+        (x.d?'<div class="xs mut">'+esc(x.d)+'</div>':'')+'<div class="xs dim">'+ago(x.t)+'</div></td>'+
+      '<td class="n"><button class="btn red sm" data-act="kick" data-f="'+esc(p.f)+'" data-n="'+esc(p.n)+'" title="Remove">✕</button></td></tr>';
+   }).join('')+'</table></div>';
+}
+function liveView(){
+  const hh=H(),c=hh.ctrl||{live:true,round:0,phase:'lobby',lb:true},r=c.round||0,ph=c.phase,ps=playerSet();
+  const keys=Object.keys(ps);
+  let joined=0,pending=0,locked=0,done=0;const waitingNames=[];
+  keys.forEach(k=>{const p=ps[k],x=rowState(p,r);
+    if(x.state==='pending'){pending++;return;}
+    joined++;
+    const isDone=p.max>=r&&r>0,isLocked=isDone||(x.r===r&&(x.state==='locked'||x.state==='done'));
+    if(isDone)done++;
+    if(isLocked)locked++;else if(r>0)waitingNames.push(p.n);});
+  const R=r>0?ROUNDS[r-1]:null,nx=nextStep(c);
+  const phaseTxt=!c.live?'Free-play — players move at their own pace'
+    :r===0?'Lobby — waiting to start'
+    :ph==='open'?'Round '+r+' is OPEN for decisions'
+    :ph==='reveal'?'Round '+r+' revealed':'Game finished';
+  const pct=joined?Math.round((ph==='open'?locked:done)/joined*100):0;
+  let h='<div class="top"><div class="brand">🎬 Live control<small>'+esc(phaseTxt)+'</small></div>'+
+    '<span class="pill '+(c.live?'g':'y')+'">'+(c.live?'<span class="live"></span>LIVE':'FREE-PLAY')+'</span></div>';
+  h+='<div class="card c"><div class="xs mut">READ THIS CODE OUT TO THE GROUP</div>'+
+    '<div class="key" style="font-size:34px;letter-spacing:9px;margin:10px 0">'+esc(gameCode())+'</div>'+
+    '<div class="row wrap" style="justify-content:center"><button class="btn sec sm" data-act="copyinvite">📣 Copy invite</button>'+
+    '<button class="btn ghost sm" data-act="newgame">🆕 New game</button></div>'+
+    (pending?'<p class="xs" style="margin:10px 0 0;color:#ffdb98">⏳ '+pending+' player'+(pending>1?'s are':' is')+' waiting for this code</p>':'')+'</div>';
+  h+='<div class="card hero">'+(R?'<div class="xs mut">Round '+r+' of 8 · '+R.year+'</div><h2 style="margin:4px 0">'+R.emoji+' '+esc(R.title)+'</h2>'+
+      '<p class="sm" style="margin:8px 0 0">'+esc(R.brief)+'</p>'
+    :'<h2>Ready when you are 🎙️</h2><p class="sm" style="margin:8px 0 0">Share the link, let everyone type their name, then read out the code and start.</p>')+'</div>';
+  h+='<div class="card"><div class="grid2 c"><div><div class="xs mut">In the game</div><div class="big">'+joined+'</div></div>'+
+     '<div><div class="xs mut">'+(ph==='open'?'Locked in':'Finished the round')+'</div>'+
+     '<div class="big">'+(r>0?(ph==='open'?locked:done):'—')+'<span class="mut" style="font-size:17px">/'+joined+'</span></div></div></div>'+
+     (r>0?'<div class="mini" style="margin-top:6px"><i style="width:'+pct+'%"></i></div>':'')+
+     (r>0&&ph==='open'&&waitingNames.length?'<div class="xs mut" style="margin-top:9px">Still deciding: '+esc(waitingNames.slice(0,8).join(', '))+
+       (waitingNames.length>8?' and '+(waitingNames.length-8)+' more':'')+'</div>':'')+
+     '<button class="btn" style="margin-top:14px" data-act="hnext">'+esc(nx.label)+'</button>'+
+     '<div class="row wrap" style="margin-top:9px"><button class="btn ghost sm" data-act="hback">↩ Undo last step</button>'+
+     (r>0?'<button class="btn sec sm" data-act="bigreveal" data-r="'+r+'">📺 Big screen</button>':'')+
+     '<button class="btn sec sm" data-act="sync">🔄 Refresh</button></div></div>';
+  /* jump to any round */
+  h+='<div class="card"><h3>Jump to any round</h3><p class="xs mut" style="margin:4px 0 8px">Pick a round and send every phone straight to it. Handy if you want to skip ahead, replay one, or start somewhere other than Round 1.</p>'+
+     '<select id="jumpr">'+ROUNDS.map(x=>'<option value="'+x.n+'" '+(x.n===(r||1)?'selected':'')+'>Round '+x.n+' · '+esc(x.title)+'</option>').join('')+'</select>'+
+     '<div class="row wrap" style="margin-top:9px"><button class="btn sec sm" data-act="jumpopen">▶ Open this round</button>'+
+     '<button class="btn sec sm" data-act="jumpreveal">🎬 Reveal this round</button>'+
+     '<button class="btn ghost sm" data-act="tolobby">⏮ Back to lobby</button></div></div>';
+  if(R&&ph==='open')h+='<div class="card warm sm"><b>Say this:</b> "'+esc(R.hint)+'" Then give everyone a minute to argue it out as couples 😄</div>';
+  if(R&&ph!=='open')h+='<div class="card"><h3>🗣️ Talking points</h3><p class="sm">• '+esc(R.talk[0])+'</p><p class="sm">• '+esc(R.talk[1])+'</p>'+
+    '<div class="chip p">'+esc(R.headline)+'</div></div>';
+  h+=rosterCard(c,ps);
+  h+='<div class="card"><h3>Options</h3><div class="row wrap">'+
+     '<button class="btn sec sm" data-act="toggleboard">Players\' leaderboard: '+(c.lb===false?'HIDDEN':'SHOWN')+'</button>'+
+     '<button class="btn ghost sm" data-act="togglelive">'+(c.live?'Switch to free-play':'Go live')+'</button>'+
+     '<button class="btn acc sm" data-act="finale">🎉 Grand Finale</button></div>'+
+     '<p class="xs dim" style="margin:9px 0 0">Game id '+esc(gameId())+' · last sync '+
+     (hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never')+
+     ' · this screen refreshes itself every 5 seconds.</p></div>';
+  return h;
+}
+ACT.hnext=()=>{const c=H().ctrl||{live:true,round:0,phase:'lobby'};const n=nextStep(c);
+  if(n.finale){setCtrl(n.patch);syncSheet(true).then(()=>finale());return;}setCtrl(n.patch);};
+ACT.hback=()=>{const c=H().ctrl;if(!c||!c.live)return;
+  if(c.phase==='reveal')setCtrl({phase:'open'});
+  else if(c.phase==='open'&&c.round>1)setCtrl({round:c.round-1,phase:'reveal'});
+  else if(c.phase==='open'&&c.round===1)setCtrl({round:0,phase:'lobby'});
+  else if(c.phase==='final')setCtrl({phase:'reveal'});};
+ACT.jumpopen=()=>{const n=+(($('#jumpr')||{}).value||1);setCtrl({live:true,round:n,phase:'open'});};
+ACT.jumpreveal=()=>{const n=+(($('#jumpr')||{}).value||1);setCtrl({live:true,round:n,phase:'reveal'});};
+ACT.tolobby=()=>setCtrl({round:0,phase:'lobby'});
+ACT.toggleboard=()=>{const c=H().ctrl||{};setCtrl({lb:c.lb===false});};
+ACT.togglelive=()=>{const c=H().ctrl||{live:true};setCtrl({live:!c.live});};
+ACT.copyinvite=()=>copy(inviteMsg());
+ACT.kick=t=>{
+  const f=t.dataset.f,n=t.dataset.n,hh=H();
+  const o=overlay('<div class="body"><h2>Remove '+esc(n)+'?</h2><p class="mut">Their roster entry and their score rows are deleted. If they are still playing on their phone, they come back at their next step.</p></div>'+
+    '<button class="btn red" id="yes">Remove</button><button class="btn sec" id="no" style="margin-top:8px">Cancel</button>');
+  o.querySelector('#yes').onclick=()=>{
+    hh.status=(hh.status||[]).filter(s=>!(s.f===f&&s.n===n));
+    delete hh.entries[fkey(f)+'|'+fkey(n)];save();o.remove();render();
+    try{fetch(hh.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({action:'kick',key:hh.gid,hk:PIN_HASH,f:f,n:n})});}catch(e){}
+  };
+  o.querySelector('#no').onclick=()=>o.remove();
+};
+
+/* ---------- host: scores ---------- */
 function sheetCard(){
-  const hh=H();if(!hh.url)return '<div class="card sm">☁️ <b>Google Sheet not linked.</b> Add the Web App URL in the 🛠️ Setup tab to receive scores automatically.</div>';
-  const t=hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never';
-  return '<div class="card"><div class="row sp"><b>☁️ Google Sheet</b><span class="xs mut">Last sync: '+t+'</span></div><div class="row wrap" style="margin-top:8px"><button class="btn sm" data-act="sync">🔄 Sync from sheet</button><button class="btn ghost sm" data-act="toggleauto">Auto-refresh: '+(UI.auto===false?'OFF':'ON (5s)')+'</button></div></div>';
+  const hh=H();
+  if(!hh.url)return '<div class="card sm">☁️ <b>Google Sheet not linked.</b> Add the Web App URL in the 🛠️ Setup tab.</div>';
+  const t=hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never';
+  return '<div class="card"><div class="row sp"><b>☁️ Google Sheet</b><span class="xs mut">Last sync: '+t+'</span></div>'+
+   '<div class="row wrap" style="margin-top:9px"><button class="btn sm" data-act="sync">🔄 Sync now</button>'+
+   '<button class="btn ghost sm" data-act="toggleauto">Auto-refresh: '+(UI.auto===false?'OFF':'ON (5s)')+'</button></div></div>';
 }
 function scoresView(){
-  const R=UI.round||maxRound(),mr=maxRound();const hh=H();
-  let h='<div class="top"><div class="brand">🏆 Scoreboard</div><span class="pill">Round '+(R||'-')+'</span></div>';
+  const R=UI.round||maxRound(),mr=maxRound(),hh=H();
+  let h='<div class="top"><div class="brand">🏆 Scoreboard</div><span class="pill">Round '+(R||'—')+'</span></div>';
   h+=sheetCard();
-  h+='<div class="card"><label style="margin-top:0">Paste players\' score messages (many at once)</label><textarea id="paste" placeholder="Paste WhatsApp messages with KK1: codes"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" data-act="addscores">Add scores</button><button class="btn ghost sm" data-act="clearscores">Clear all</button></div></div>';
-  const n=Object.keys(hh.entries).length;
-  if(!n)return h+'<div class="card c mut">No scores yet. Players tap "Copy my score for the host" after each round, or use the 💬 WhatsApp tab to resolve rounds from chat replies.</div>';
-  h+='<div class="row sp wrap"><div class="tabs">'+[['fam','Families'],['ind','Individuals'],['cpl','Couples']].map(x=>'<button data-act="board" data-b="'+x[0]+'" class="'+(UI.board===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
-     '<div class="row"><select id="rsel" style="width:auto;padding:8px">'+Array.from({length:mr},(_,i)=>'<option value="'+(i+1)+'" '+((i+1)===R?'selected':'')+'>Round '+(i+1)+'</option>').join('')+'</select></div></div>';
-  h+='<label class="row" style="margin:0 0 8px;font-weight:600"><input type="checkbox" id="bt" '+(UI.showBots?'checked':'')+' style="width:auto"> Show ghost families (Sharma-ji &amp; co.)</label>';
-  const rows=(a)=>a.map((x,i)=>'<tr class="'+(x.bot?'ghost-row':'')+'"><td>'+(x.bot?'·':(i+1))+'</td><td>'+esc(x.name)+(x.n?'<div class="xs mut">'+x.n+' player'+(x.n>1?'s':'')+'</div>':'')+'</td><td class="n b">'+(x.n===0?'-':x.sc)+'</td><td class="n sm">'+(x.n===0?'':x.gs+'/'+x.ws)+'</td><td class="n sm">'+(x.n===0?'':x.rs)+'</td></tr>').join('');
+  if(!Object.keys(hh.entries).length)
+    return h+'<div class="card c mut">No scores yet. They arrive automatically as players finish each round.</div>'+
+      '<div class="card"><label style="margin-top:0">Or paste score messages from WhatsApp</label>'+
+      '<textarea id="paste" placeholder="Paste messages containing KK1: codes"></textarea>'+
+      '<div class="row" style="margin-top:9px"><button class="btn sm" data-act="addscores">Add scores</button></div></div>';
+  h+='<div class="row sp wrap"><div class="tabs">'+[['fam','Families'],['ind','Individuals'],['cpl','Couples']]
+    .map(x=>'<button data-act="board" data-b="'+x[0]+'" class="'+(UI.board===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
+    '<select id="rsel" style="width:auto;padding:9px">'+Array.from({length:mr},(_,i)=>
+      '<option value="'+(i+1)+'" '+((i+1)===R?'selected':'')+'>Round '+(i+1)+'</option>').join('')+'</select></div>';
+  h+='<label class="row" style="margin:0 0 10px;font-weight:600"><input type="checkbox" id="bt" '+(UI.showBots?'checked':'')+' style="width:auto"> Show ghost families</label>';
+  const rows=a=>a.map((x,i)=>'<tr class="'+(x.bot?'ghost-row':'')+'"><td>'+(x.bot?'·':(i+1))+'</td><td>'+esc(x.name)+
+    (x.n?'<div class="xs mut">'+x.n+' player'+(x.n>1?'s':'')+'</div>':'')+'</td><td class="n b">'+(x.n===0?'—':x.sc)+'</td>'+
+    '<td class="n sm">'+(x.n===0?'':x.gs+'/'+x.ws)+'</td><td class="n sm">'+(x.n===0?'':x.rs)+'</td></tr>').join('');
   const head='<tr><th>#</th><th>Name</th><th class="n">Score</th><th class="n">Goals/Wealth</th><th class="n">Resil.</th></tr>';
   if(UI.board==='fam'){
-    let a=famBoard(R);if(UI.showBots)a=a.concat(botRows(R));a.sort((x,y)=>((y.n===0?-1:y.sc)-(x.n===0?-1:x.sc)));
-    let rk=0;h+='<div class="card"><table>'+head+a.map(x=>{if(!x.bot&&x.n>0)rk++;return rows([x]).replace('<td>'+(x.bot?'·':1)+'</td>','<td>'+(x.bot?'·':(x.n?rk:'-'))+'</td>');}).join('')+'</table></div>';
-    const waiting=famBoard(R).filter(f=>f.n===0).length;if(waiting)h+='<p class="xs mut c">Waiting for '+waiting+' famil'+(waiting>1?'ies':'y')+' to submit.</p>';
+    let a=famBoard(R);if(UI.showBots)a=a.concat(botRows(R));
+    a.sort((x,y)=>((y.n===0?-1:y.sc)-(x.n===0?-1:x.sc)));
+    let rk=0;
+    h+='<div class="card"><table>'+head+a.map(x=>{if(!x.bot&&x.n>0)rk++;
+      return rows([x]).replace('<td>'+(x.bot?'·':1)+'</td>','<td>'+(x.bot?'·':(x.n?rk:'—'))+'</td>');}).join('')+'</table></div>';
+    const waiting=famBoard(R).filter(f=>f.n===0).length;
+    if(waiting)h+='<p class="xs mut c">Waiting for '+waiting+' famil'+(waiting>1?'ies':'y')+' to submit.</p>';
   }else if(UI.board==='ind'){
     let a=playersAt(R).map(p=>({name:p.n+' ('+p.f+')',n:1,sc:p.sc,gs:p.gs,ws:p.ws,rs:p.rs})).sort((x,y)=>y.sc-x.sc);
     if(UI.showBots)a=a.concat(botRows(R)).sort((x,y)=>y.sc-x.sc);
-    let rk=0;h+='<div class="card"><table>'+head+a.map(x=>{if(!x.bot)rk++;return rows([x]).replace('<td>1</td>','<td>'+rk+'</td>').replace('<div class="xs mut">1 player</div>','');}).join('')+'</table></div>';
+    let rk=0;
+    h+='<div class="card"><table>'+head+a.map(x=>{if(!x.bot)rk++;
+      return rows([x]).replace('<td>1</td>','<td>'+rk+'</td>').replace('<div class="xs mut">1 player</div>','');}).join('')+'</table></div>';
   }else{
     const fb=famBoard(R).filter(f=>f.n>=2);
-    h+=fb.length?fb.map(f=>{const m=f.m.slice().sort((a,b)=>b.sc-a.sc);const a=m[0],b=m[1];const diff=Math.round((a.sc-b.sc)*10)/10;
-      return '<div class="card"><div class="row sp"><b>'+esc(f.name)+'</b><span class="pill">Family '+f.sc+'</span></div><div class="cmp" style="margin-top:8px"><div><div class="b">🏅 '+esc(a.n)+'</div><div class="big" style="font-size:24px">'+a.sc+'</div><div class="xs mut">Wealth '+a.ws+' · Resil. '+a.rs+'</div></div><div><div class="b">'+esc(b.n)+'</div><div class="big" style="font-size:24px">'+b.sc+'</div><div class="xs mut">Wealth '+b.ws+' · Resil. '+b.rs+'</div></div></div><div class="xs c" style="margin-top:6px">'+(diff<3?'💞 Perfectly in sync (gap '+diff+')':diff<10?'🙂 Close match, gap '+diff:'🍿 '+esc(a.n)+' leads by '+diff+', family dinner talk!')+'</div></div>';}).join(''):'<div class="card c mut">Couple head-to-head appears when two partners from the same family have submitted.</div>';
+    h+=fb.length?fb.map(f=>{const m=f.m.slice().sort((a,b)=>b.sc-a.sc),a=m[0],b=m[1],diff=Math.round((a.sc-b.sc)*10)/10;
+      return '<div class="card"><div class="row sp"><b>'+esc(f.name)+'</b><span class="pill">Family '+f.sc+'</span></div>'+
+       '<div class="cmp" style="margin-top:10px"><div><div class="b">🏅 '+esc(a.n)+'</div><div class="big" style="font-size:26px">'+a.sc+'</div>'+
+       '<div class="xs mut">Wealth '+a.ws+' · Resil. '+a.rs+'</div></div><div><div class="b">'+esc(b.n)+'</div>'+
+       '<div class="big" style="font-size:26px">'+b.sc+'</div><div class="xs mut">Wealth '+b.ws+' · Resil. '+b.rs+'</div></div></div>'+
+       '<div class="xs c" style="margin-top:8px">'+(diff<3?'💞 Perfectly in sync (gap '+diff+')':diff<10?'🙂 Close match, gap '+diff:
+         '🍿 '+esc(a.n)+' leads by '+diff+' — dinner-table material')+'</div></div>';}).join('')
+      :'<div class="card c mut">Couple head-to-head appears once two partners from the same family have scores.</div>';
   }
-  h+='<button class="btn acc" data-act="finale" style="margin-top:6px">🎉 Run the Grand Finale</button>';
+  h+='<div class="card"><label style="margin-top:0">Paste score messages from WhatsApp (optional)</label>'+
+     '<textarea id="paste" placeholder="Paste messages containing KK1: codes"></textarea>'+
+     '<div class="row wrap" style="margin-top:9px"><button class="btn sm" data-act="addscores">Add scores</button>'+
+     '<button class="btn ghost sm" data-act="clearscores">Clear local scores</button></div></div>';
+  h+='<button class="btn acc" data-act="finale">🎉 Run the Grand Finale</button>';
   return h;
 }
 document.addEventListener('change',e=>{
   if(e.target.id==='rsel'){UI.round=+e.target.value;render();}
   if(e.target.id==='bt'){UI.showBots=e.target.checked;render();}
+  if(e.target.id==='waround'){UI.waRound=+e.target.value;render();}
 });
 
-/* ---- host: setup ---- */
+/* ---------- host: setup ---------- */
 function setupView(){
-  ensureSalt();const hh=H();
+  const hh=H();gameCode();gameId();
   return '<div class="top"><div class="brand">🛠️ Host setup</div></div>'+
-  '<div class="card"><h3>1. Families (one per line)</h3><textarea id="fams">'+esc(hh.fams.join('\n'))+'</textarea>'+
-  '<label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" id="lock" '+(hh.lock?'checked':'')+' style="width:auto"> Use round keys (host opens and reveals each round)</label>'+
-  '<button class="btn" style="margin-top:10px" data-act="savesetup">Save &amp; create game code</button></div>'+
-  '<div class="card"><h3>2. Google Sheet link ✓ connected</h3><p class="sm mut">Already built in. Players\' scores reach the Scores tab automatically. You only need this box to switch to a different sheet.</p><input type="text" id="gurl" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(hh.url||'')+'"><div class="row" style="margin-top:8px"><button class="btn sm" data-act="saveurl">Save link</button><button class="btn ghost sm" data-act="testurl">Test connection</button></div></div>'+
-  '<div class="card"><h3>3. Share with players</h3><p class="sm mut">Easy way: just send the game link. Players join with family + name, no code needed. (Use the code below only after \'Start a fresh game\', or to list family names and use round keys.)</p><pre class="copy">'+esc(gameCode())+'</pre><button class="btn sec" data-act="copycode">Copy invite message</button></div>'+
-  '<div class="card"><h3>Quick start</h3><p class="sm">Open 🎬 Rounds to see this game\'s keys and run each round. Use 🏆 Scores to paste score messages. No server needed: everything works on phones.</p><button class="btn red sm" data-act="resethost">Reset all host data</button></div>';
+  '<div class="card c"><div class="xs mut">PLAYER CODE — read this out when you start</div>'+
+  '<div class="key" style="font-size:34px;letter-spacing:9px;margin:10px 0">'+esc(gameCode())+'</div>'+
+  '<div class="row wrap" style="justify-content:center"><button class="btn sec sm" data-act="copyinvite">📣 Copy invite message</button>'+
+  '<button class="btn ghost sm" data-act="newgame">🆕 New game / new code</button></div>'+
+  '<p class="xs dim" style="margin:10px 0 0">Game id '+esc(gameId())+'</p></div>'+
+  '<div class="card"><h3>Families (optional)</h3><p class="sm mut">List your family names, one per line. Players then pick from a list, so spellings always match. Leave it empty to let them type their own.</p>'+
+  '<textarea id="fams" placeholder="Sharma&#10;Gupta&#10;Verma">'+esc(hh.fams.join('\n'))+'</textarea>'+
+  '<button class="btn" style="margin-top:10px" data-act="savesetup">Save families</button></div>'+
+  '<div class="card"><h3>Google Sheet ✓ connected</h3><p class="sm mut">Already built in. You only need this to point at a different sheet.</p>'+
+  '<input type="text" id="gurl" placeholder="https://script.google.com/macros/s/.../exec" value="'+esc(hh.url||'')+'">'+
+  '<div class="row wrap" style="margin-top:9px"><button class="btn sm" data-act="saveurl">Save link</button>'+
+  '<button class="btn ghost sm" data-act="testurl">Test connection</button></div></div>'+
+  '<div class="card"><h3>Danger zone</h3><button class="btn red sm" data-act="resethost">Reset all host data on this phone</button></div>';
 }
-function roundsView(){
-  ensureSalt();const hh=H();
-  return '<div class="top"><div class="brand">🎬 Round control</div></div>'+(hh.lock?'':'<div class="card sm">Round keys are off. Players can open and reveal on their own.</div>')+
-  ROUNDS.map(R=>{const ko=roundKey(hh.salt,R.n,'O'),kr=roundKey(hh.salt,R.n,'R');
-    return '<div class="card"><div class="row sp"><b>'+R.emoji+' Round '+R.n+' · '+esc(R.title)+'</b></div><div class="row wrap" style="margin:8px 0"><div><div class="xs mut">OPEN key</div><span class="key">'+ko+'</span></div><div><div class="xs mut">REVEAL key</div><span class="key">'+kr+'</span></div></div>'+
-    '<div class="row wrap"><button class="btn sec sm" data-act="msgopen" data-r="'+R.n+'">📣 Copy open msg</button><button class="btn sec sm" data-act="bigreveal" data-r="'+R.n+'">📺 Big-screen reveal</button><button class="btn sec sm" data-act="msgreveal" data-r="'+R.n+'">📣 Copy reveal msg</button></div></div>';}).join('');
-}
-function openMsg(r){const R=ROUNDS[r-1],hh=H();return '🪙 *Kitty Wealth Quest: Round '+r+' is OPEN*\n'+R.emoji+' *'+R.title+'* ('+R.year+')\n'+R.brief+'\n💡 '+R.hint+(hh.lock?'\n🔑 Open key: '+roundKey(hh.salt,r,'O'):'')+'\nLock in your choices, then wait for my reveal!';}
-function revealMsg(r){const R=ROUNDS[r-1],hh=H();return '🎬 *Round '+r+' REVEAL*\n'+R.emoji+' '+R.headline+(R.shock?'\n⚡ '+R.shock.label:'')+'\n💡 '+lessonFor(r,{},{fl:{}})[0]+(hh.lock?'\n🔑 Reveal key: '+roundKey(hh.salt,r,'R'):'')+'\nThen copy your score and post it here!';}
+
+/* ---------- big screen ---------- */
 function bigReveal(r){
-  const R=ROUNDS[r-1],hh=H();
-  const bars=BK.map(k=>{const v=R.ret[k];const w=Math.min(100,Math.abs(v)*3.2);return '<div style="width:100%;text-align:left;margin:6px 0"><div class="row sp"><b>'+BEMO[k]+' '+BNAME[k]+'</b><b style="font-size:20px">'+pc(v,1)+'</b></div><div style="height:12px;background:rgba(255,255,255,.18);border-radius:9px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(3,w)+'%;background:'+(v>=0?'#63e6be':'#ff8787')+'"></i></div></div>';}).join('');
-  const o=overlay('<div class="body"><div style="font-size:64px">'+R.emoji+'</div><div class="mut">Round '+r+' · '+R.year+'</div><h1 style="font-size:28px">'+esc(R.headline)+'</h1>'+bars+'<div class="mut">Inflation: '+R.infl+'%'+(R.shock?' · ⚡ '+esc(R.shock.label):'')+(R.goalDue?' · 🎯 goal due this year':'')+'</div><div style="text-align:left;background:rgba(255,255,255,.12);padding:12px;border-radius:14px;width:100%"><b>Host talking points</b><p class="sm" style="margin:6px 0">• '+esc(R.talk[0])+'</p><p class="sm" style="margin:6px 0">• '+esc(R.talk[1])+'</p></div>'+(hh.lock?'<div>Reveal key<br><span class="key" style="font-size:34px">'+roundKey(hh.salt,r,'R')+'</span></div>':'')+'</div><button class="btn acc" id="ov-close">Close</button>');
+  const R=ROUNDS[r-1];
+  const bars=BK.map(k=>{const v=R.ret[k],w=Math.min(100,Math.abs(v)*3.2);
+    return '<div style="width:100%;text-align:left;margin:7px 0"><div class="row sp"><b>'+BEMO[k]+' '+BNAME[k]+'</b>'+
+     '<b style="font-size:21px;color:'+(v>=0?'#34e3a4':'#ff7b8a')+'">'+pc(v,1)+'</b></div>'+
+     '<div style="height:12px;background:rgba(255,255,255,.14);border-radius:9px;overflow:hidden">'+
+     '<i style="display:block;height:100%;width:'+Math.max(3,w)+'%;background:'+(v>=0?'#34e3a4':'#ff7b8a')+'"></i></div></div>';}).join('');
+  const o=overlay('<div class="body"><div style="font-size:64px">'+R.emoji+'</div><div class="mut">Round '+r+' · '+R.year+'</div>'+
+    '<h1 style="font-size:28px">'+esc(R.headline)+'</h1>'+bars+
+    '<div class="mut sm">Inflation '+R.infl+'%'+(R.shock?' · ⚡ '+esc(R.shock.label):'')+(R.goalDue?' · 🎯 a goal falls due':'')+'</div>'+
+    '<div style="text-align:left;background:rgba(255,255,255,.1);padding:14px;border-radius:16px;width:100%">'+
+    '<b>Talking points</b><p class="sm" style="margin:7px 0">• '+esc(R.talk[0])+'</p><p class="sm" style="margin:7px 0">• '+esc(R.talk[1])+'</p></div></div>'+
+    '<button class="btn acc" id="ov-close">Close</button>');
   o.querySelector('#ov-close').onclick=()=>o.remove();
 }
 
-/* ---- WhatsApp mode ---- */
-function postMsg(r){const R=ROUNDS[r-1];let m='🪙 *Kitty Wealth Quest: Round '+r+'* ('+R.year+')\n'+R.emoji+' *'+R.title+'*\n'+R.brief+'\n💡 '+R.hint+'\n';
-  m+='\nYour surplus this year: ₹6,00,000 (plus any extras).\n';
-  if(R.card){m+='\n'+R.card.title+'\n'+R.card.opts.map(o=>o.k+') '+o.label+' ('+o.sub+')').join('\n')+'\n';}
-  m+='\n*Reply in ONE line:*\nFamily/Name: L D E G'+(R.card?' '+R.card.opts.map(o=>o.k).join('|'):'')+'\nExample: Sharma/Rahul: 20 30 40 10'+(R.card?' B':'')+'\n(L=Liquid, D=Debt, E=Equity, G=Gold, total 100)';return m;}
+/* ---------- WhatsApp mode ---------- */
+function postMsg(r){
+  const R=ROUNDS[r-1];
+  let m='🪙 *Kitty Wealth Quest: Round '+r+'* ('+R.year+')\n'+R.emoji+' *'+R.title+'*\n'+R.brief+'\n💡 '+R.hint+'\n';
+  m+='\nYour savings this year: ₹6,00,000 (plus anything extra).\n';
+  if(R.card)m+='\n'+R.card.title+'\n'+R.card.opts.map(o=>o.k+') '+o.label+' ('+o.sub+')').join('\n')+'\n';
+  m+='\n*Reply in ONE line:*\nFamily/Name: L D E G'+(R.card?' '+R.card.opts.map(o=>o.k).join('|'):'')+
+     '\nExample: Sharma/Rahul: 20 30 40 10'+(R.card?' B':'')+'\n(L=Liquid, D=Debt, E=Equity, G=Gold — must total 100)';
+  return m;
+}
 function waView(){
-  const hh=H();const mr=Math.max(1,UI.waRound||1);
+  const mr=Math.max(1,UI.waRound||1);
   return '<div class="top"><div class="brand">💬 WhatsApp mode</div></div>'+
-  '<div class="card"><p class="sm">Run a full round using only the group chat: post the round, players reply with one line, you paste the replies here and the app resolves everyone.</p><label>Round</label><select id="waround">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'" '+((i+1)===mr?'selected':'')+'>Round '+(i+1)+' · '+esc(ROUNDS[i].title)+'</option>').join('')+'</select></div>'+
-  '<div class="card"><h3>Step 1 · Post the round</h3><pre class="copy">'+esc(postMsg(mr))+'</pre><button class="btn sec" data-act="copypost">Copy round message</button></div>'+
-  '<div class="card"><h3>Step 2 · Paste replies (whole chat is fine)</h3><textarea id="wapaste" placeholder="Sharma/Rahul: 20 30 40 10 B&#10;Sharma/Neha: 25 25 40 10 B"></textarea><button class="btn" style="margin-top:8px" data-act="waresolve">Resolve round '+mr+'</button><div id="waout" class="sm" style="margin-top:8px"></div></div>'+
-  '<div class="card"><h3>Step 3 · Reveal &amp; results</h3><button class="btn sec sm" data-act="bigreveal" data-r="'+mr+'">📺 Big-screen reveal</button> <button class="btn sec sm" data-act="copyresults">📣 Copy results message</button></div>';
+  '<div class="card"><p class="sm">Run a round using only the group chat: post the round, players reply with one line, paste the replies here and the app plays everyone\'s round for you.</p>'+
+  '<label>Round</label><select id="waround">'+Array.from({length:8},(_,i)=>
+    '<option value="'+(i+1)+'" '+((i+1)===mr?'selected':'')+'>Round '+(i+1)+' · '+esc(ROUNDS[i].title)+'</option>').join('')+'</select></div>'+
+  '<div class="card"><h3>Step 1 · Post the round</h3><pre class="copy">'+esc(postMsg(mr))+'</pre>'+
+  '<button class="btn sec" data-act="copypost">Copy round message</button></div>'+
+  '<div class="card"><h3>Step 2 · Paste the replies</h3><textarea id="wapaste" placeholder="Sharma/Rahul: 20 30 40 10 B&#10;Sharma/Neha: 25 25 40 10 A"></textarea>'+
+  '<button class="btn" style="margin-top:9px" data-act="waresolve">Resolve round '+mr+'</button><div id="waout" class="sm" style="margin-top:9px"></div></div>'+
+  '<div class="card"><h3>Step 3 · Reveal and results</h3><div class="row wrap">'+
+  '<button class="btn sec sm" data-act="bigreveal" data-r="'+mr+'">📺 Big screen</button>'+
+  '<button class="btn sec sm" data-act="copyresults">📣 Copy results message</button></div></div>';
 }
 function parseWA(text){
-  const out=[];text.split(/\n/).forEach(line=>{const m=line.match(/([^\n:\[\]\/]+?)\s*\/\s*([^\n:\[\]\/]+?)\s*:\s*(\d{1,3})[\s,\-\/]+(\d{1,3})[\s,\-\/]+(\d{1,3})[\s,\-\/]+(\d{1,3})(?:\s*([ABCabc]))?\s*$/);
+  const out=[];
+  text.split(/\n/).forEach(line=>{
+    const m=line.match(/([^\n:\[\]\/]+?)\s*\/\s*([^\n:\[\]\/]+?)\s*:\s*(\d{1,3})[\s,\-\/]+(\d{1,3})[\s,\-\/]+(\d{1,3})[\s,\-\/]+(\d{1,3})(?:\s*([ABCabc]))?\s*$/);
     if(m)out.push({fam:norm(m[1]).replace(/^.*- /,''),name:norm(m[2]),a:{L:+m[3],D:+m[4],E:+m[5],G:+m[6]},card:(m[7]||'').toUpperCase()});});
   const seen={};out.forEach(o=>seen[fkey(o.fam)+'|'+fkey(o.name)]=o);return Object.values(seen);
 }
 function resolveWA(r,text){
   const lines=parseWA(text),hh=H(),msgs=[];let ok=0;
   lines.forEach(o=>{
-    const key=fkey(o.fam)+'|'+fkey(o.name);const cur=hh.wa[key]||{st:newState(o.name),fam:o.fam,name:o.name};
-    if(sum(o.a)<=0){msgs.push('⚠️ '+o.fam+'/'+o.name+': allocation sums to 0');return;}
+    const key=fkey(o.fam)+'|'+fkey(o.name),cur=hh.wa[key]||{st:newState(o.name),fam:o.fam,name:o.name};
+    if(sum(o.a)<=0){msgs.push('⚠️ '+o.fam+'/'+o.name+': the allocation adds up to 0');return;}
     if(cur.st.r!==r-1){msgs.push('⏭️ '+o.fam+'/'+o.name+': already at round '+cur.st.r+', skipped');return;}
-    const R=ROUNDS[r-1];const ck=R.card?(R.card.opts.find(x=>x.k===o.card)?o.card:R.card.opts[0].k):undefined;
-    const res=playRound(cur.st,o.a,ck);cur.st=res.st;cur.fam=o.fam;cur.name=o.name;hh.wa[key]=cur;addEntry(mkPayload(o.fam,o.name,cur.st));ok++;
+    const R=ROUNDS[r-1],ck=R.card?(R.card.opts.find(x=>x.k===o.card)?o.card:R.card.opts[0].k):undefined;
+    const res=playRound(cur.st,o.a,ck);cur.st=res.st;cur.fam=o.fam;cur.name=o.name;hh.wa[key]=cur;
+    addEntry(mkPayload(o.fam,o.name,cur.st));ok++;
     msgs.push('✅ '+o.fam+'/'+o.name+': score '+scoreOf(cur.st).sc+(R.card&&!o.card?' (card defaulted to '+ck+')':''));
   });
   save();return {ok,msgs,found:lines.length};
 }
 function resultsMsg(r){
-  const R=ROUNDS[r-1],fb=famBoard(r).filter(f=>f.n>0);const L=lessonFor(r,{},{fl:{}});
-  return '🏆 *Round '+r+' results*\n'+R.emoji+' '+R.headline+'\n\n'+fb.slice(0,5).map((f,i)=>(i+1)+'. '+f.name+' · '+f.sc).join('\n')+(fb.length>5?'\n...and '+(fb.length-5)+' more':'')+'\n\n💡 '+L[0];
+  const R=ROUNDS[r-1],fb=famBoard(r).filter(f=>f.n>0),L=lessonFor(r,{},{fl:{}});
+  return '🏆 *Round '+r+' results*\n'+R.emoji+' '+R.headline+'\n\n'+
+    fb.slice(0,5).map((f,i)=>(i+1)+'. '+f.name+' · '+f.sc).join('\n')+
+    (fb.length>5?'\n…and '+(fb.length-5)+' more':'')+'\n\n💡 '+L[0];
 }
 
-/* ---- guide ---- */
+/* ---------- host guide ---------- */
 function guideView(){
-  const rows=ROUNDS.map(R=>'<tr><td><b>'+R.n+'</b></td><td>'+R.emoji+' '+esc(R.title)+'<div class="xs mut">'+esc(R.headline)+(R.shock?' · ⚡ '+esc(R.shock.label):'')+(R.goalDue?' · 🎯 goal':'')+'</div></td></tr>').join('');
+  const rows=ROUNDS.map(R=>'<tr><td><b>'+R.n+'</b></td><td>'+R.emoji+' '+esc(R.title)+
+    '<div class="xs mut">'+esc(R.headline)+(R.shock?' · ⚡ '+esc(R.shock.label):'')+(R.goalDue?' · 🎯 goal due':'')+'</div></td></tr>').join('');
   return '<div class="top"><div class="brand">📘 Host guide</div></div>'+
-  '<div class="card"><details open><summary>🕒 Run of show (≈75 min)</summary><p class="sm">10 min: rules + join &nbsp;|&nbsp; 8 rounds × 6 min (open, lock, reveal, 2-line lesson, chatter) &nbsp;|&nbsp; 10 min: finale.<br>Rhythm: <b>Open key → players lock in → you do the big-screen reveal → read the reveal key → players see results → read the Money Lesson aloud.</b></p></details>'+
+  '<div class="card"><details open><summary>🕒 Run of show (about 75 minutes)</summary>'+
+  '<p class="sm">10 min to explain and let everyone join · 8 rounds of about 6 min · 10 min finale.</p>'+
+  '<p class="sm"><b>Each round:</b> press Open → players decide and lock in → watch the counter → press Reveal → read the talking points while they read their Money Lesson.</p></details>'+
+  '<details><summary>🚀 Getting everyone in</summary><p class="sm">1. Send the invite (📣 Copy invite) — it has the link but not the code.<br>'+
+  '2. Players type their family name and their own name. They appear on your Live screen straight away as "Waiting for the code".<br>'+
+  '3. When you are ready, read out the 6-digit code. Everyone types it and lands in the lobby.<br>'+
+  '4. Press Start.</p></details>'+
   '<details><summary>🗺️ Round-by-round scenarios</summary><table>'+rows+'</table></details>'+
-  '<details><summary>🧮 Scoring logic</summary><p class="sm"><b>Score = 0.6 × Wealth &amp; Goals + 0.4 × Resilience</b><br>Wealth &amp; Goals = 0.6 × Goal funding (25/30/45 weights; pending goals ring-fenced by deadline) + 0.4 × Total wealth vs Sharma-ji (75% of his wealth = 0, 100% = 100).<br>Resilience = average per round of Safety net 40 + Diversification 20 + Horizon match 20 + Behaviour 20.<br>Safety: liquid vs ₹4.2L. Diversification: biggest bucket ≤55% = 20, ≤70% = 12, ≤85% = 5. No-growth penalty if equity &lt;15% in first 5 years; cash-drag penalty if liquid &gt;40% with no goal near. Horizon: Liquid+Debt vs goals due within 2 years + buffer. Behaviour: baseline 16, panic sell -12, FOMO -10, churn -5, forced sale -8, dip buyer +6, steady +3, life-card points.</p></details>'+
-  '<details><summary>💬 Pure WhatsApp version</summary><p class="sm">1. Post the round (🎬 button copies it). 2. Players reply <code>Family/Name: L D E G card</code>. 3. Paste the chat into the 💬 tab: it resolves every reply and keeps each player\'s portfolio for you. 4. Copy the results message back to the group. No keys or phones needed except the host\'s. Good for a group where only the host has the link.</p><p class="sm"><b>Google-Sheet version:</b> one tab per round with columns Family, Name, L, D, E, G, Card; apply the return row from the scenario table with SUMPRODUCT; carry holdings forward each round. The app does exactly this math for you.</p></details>'+
-  '<details><summary>🎭 Host tips</summary><p class="sm">Keep it playful: call out "Sharma-ji" like a family rival. Never shame a panic seller, thank them for the lesson. Do the lesson aloud, not the formulas. Let couples argue allocations, that is the fun.</p></details></div>';
+  '<details><summary>🧮 Scoring logic</summary><p class="sm"><b>Score = 0.6 × Wealth &amp; Goals + 0.4 × Resilience</b><br>'+
+  'Wealth &amp; Goals = 0.6 × goal funding (weights 25/30/45, pending goals ring-fenced by deadline) + 0.4 × total wealth vs Sharma-ji (75% of his wealth = 0, matching him = 100).<br>'+
+  'Resilience = the round average of Safety net 40 + Diversification 20 + Horizon match 20 + Behaviour 20.<br>'+
+  'Safety: liquid vs ₹4.2L. Diversification: biggest bucket ≤55% = 20, ≤70% = 12, ≤85% = 5; capped if equity is under 15% in the first 5 years, or over 40% sits idle in liquid with no goal near. '+
+  'Horizon: Liquid + Debt vs goals due within 2 years plus the buffer. Behaviour: starts at 16, panic −12, FOMO −10, churn −5, forced sale −8, dip buyer +6, steady +3, plus life-card points.</p>'+
+  '<p class="sm">Players can see their own breakdown in the 🧮 calculator on their Journey tab.</p></details>'+
+  '<details><summary>🗄️ Where the data lives</summary><p class="sm">Everything is in your Google Sheet, in four tabs:<br>'+
+  '<b>Games</b> — each game id and its player code.<br><b>Players</b> — who joined, their round and what they were doing.<br>'+
+  '<b>Scores</b> — one row per player per round: score, goals, wealth, resilience, panic sells, FOMO chases and more.<br>'+
+  '<b>Control</b> — the live state you broadcast.<br>Scores are the durable record; the live roster is kept in fast storage and written to Players at join and at the end of each round.</p></details>'+
+  '<details><summary>💬 Pure WhatsApp version</summary><p class="sm">1. Post the round (the 💬 tab copies it). 2. Players reply <code>Family/Name: L D E G card</code>. '+
+  '3. Paste the chat into the 💬 tab and it plays everyone\'s round. 4. Copy the results message back to the group. Only the host needs the app.</p></details>'+
+  '<details><summary>🎭 Host tips</summary><p class="sm">Keep it playful. Treat Sharma-ji like a family rival. Never shame a panic seller — thank them for the lesson. '+
+  'Read the lesson aloud, not the formula. Let couples argue over the sliders; that is the fun.</p></details></div>';
 }
 
-/* ---- finale ---- */
+/* ---------- finale ---------- */
 function finale(){
   const R=maxRound();if(!R){toast('No scores yet');return;}
-  const fb=famBoard(R).filter(f=>f.n>0),ind=playersAt(R).slice().sort((a,b)=>b.sc-a.sc),pl=playersAt(R);
+  const fb=famBoard(R).filter(f=>f.n>0),pl=playersAt(R),ind=pl.slice().sort((a,b)=>b.sc-a.sc);
   const cnt=f=>pl.filter(f).length,pctv=n=>pl.length?Math.round(n/pl.length*100):0;
-  const best=(key)=>pl.slice().sort((a,b)=>b[key]-a[key])[0];
-  const sh=bots()[0].runs[R-1].sc.sc;const beat=fb.filter(f=>f.sc>=sh).length;
+  const best=key=>pl.slice().sort((a,b)=>b[key]-a[key])[0];
+  const sh=bots()[0].runs[R-1].sc.sc,beat=fb.filter(f=>f.sc>=sh).length;
   const slides=[];
-  slides.push('<div style="font-size:70px">🥁</div><h1>And the winner of the kitty is...</h1><p class="mut">Tap to reveal</p>');
-  [2,1,0].forEach(i=>{const f=fb[i];if(!f)return;const medal=['🥇','🥈','🥉'][i];slides.push('<div style="font-size:80px">'+medal+'</div><div class="mut">'+['1st','2nd','3rd'][i]+' place</div><h1>'+esc(f.name)+'</h1><div class="big">'+f.sc+'</div><div class="mut">'+f.m.map(m=>esc(m.n)).join(' &amp; ')+'</div>');});
-  slides.push('<h2>Full family leaderboard</h2><table style="color:#fff;width:100%">'+fb.map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td class="n">'+f.sc+'</td></tr>').join('')+'</table>');
-  if(ind[0])slides.push('<div style="font-size:60px">👑</div><div class="mut">Best individual</div><h1>'+esc(ind[0].n)+'</h1><div class="mut">'+esc(ind[0].f)+' · '+ind[0].sc+'</div>');
-  const aw=[];
-  const wz=best('tw'),fo=best('rs'),zen=pl.filter(p=>p.pn===0&&p.fo===0&&!p.ti).sort((a,b)=>b.sc-a.sc)[0],rr=best('ae'),db=pl.filter(p=>p.dp>0).sort((a,b)=>b.sc-a.sc)[0],tp=pl.filter(p=>p.ti>=300000)[0],jm=pl.filter(p=>p.c1==='C').sort((a,b)=>b.sc-a.sc)[0];
-  if(wz)aw.push(['💰','Wealth Wizard',wz]);if(fo)aw.push(['🏰','Fortress Finances',fo]);if(zen)aw.push(['🧘','Zen Master',zen]);if(rr)aw.push(['🎢','Rollercoaster Rider',rr]);if(db)aw.push(['🛒','Dip Buyer',db]);if(jm)aw.push(['🎁','Joy Maximiser',jm]);if(tp)aw.push(['🎰','Gupta-ji Gold Medal (hot tip)',tp]);
-  slides.push('<h2>🏅 Awards</h2><div style="text-align:left;width:100%">'+aw.map(a=>'<p style="margin:8px 0"><span style="font-size:26px">'+a[0]+'</span> <b>'+a[1]+'</b><br><span class="mut">'+esc(a[2].n)+' ('+esc(a[2].f)+')</span></p>').join('')+'</div>');
-  slides.push('<h2>Vs Sharma-ji</h2><div class="big">'+sh+'</div><p>His score. <b>'+beat+'</b> of '+fb.length+' families matched or beat him.</p><p class="mut">Gupta-ji (all equity): '+bots()[1].runs[R-1].sc.sc+' · Verma-ji (FD only): '+bots()[2].runs[R-1].sc.sc+' · Mehta-ji (trader): '+bots()[3].runs[R-1].sc.sc+'</p>');
-  slides.push('<h2>Group stats</h2><p>😱 '+pctv(cnt(p=>p.pn>0))+'% panic-sold after the crash</p><p>🏃 '+pctv(cnt(p=>p.fo>0))+'% chased a rally</p><p>🛡️ '+pctv(cnt(p=>p.ins))+'% bought health cover</p><p>🎰 '+pctv(cnt(p=>p.ti>0))+'% took the hot tip</p><p>🎢 Average equity allocation: '+(pl.length?Math.round(pl.reduce((s,p)=>s+p.ae,0)/pl.length):0)+'%</p>');
-  slides.push('<h2>Take-home 4</h2><p style="text-align:left">1. Time in the market beats timing it.<br><br>2. Money needed soon should not ride the market.<br><br>3. Insurance + emergency fund protect compounding.<br><br>4. Step up your SIP when income rises.</p>');
-  slides.push('<div style="font-size:70px">🙏</div><h1>Thank you!</h1><p class="mut">Now, who is paying for the snacks?</p>');
-  let i=0;const o=overlay('<div class="body" id="fs"></div><div class="row"><button class="btn sec" id="fp" style="background:rgba(255,255,255,.2);color:#fff">←</button><button class="btn acc" id="fn">Next →</button><button class="btn sec" id="fc" style="background:rgba(255,255,255,.2);color:#fff;width:auto">✕</button></div>');
-  const show=()=>{o.querySelector('#fs').innerHTML='<div class="pop" style="width:100%">'+slides[i]+'</div>';};show();
-  o.querySelector('#fn').onclick=()=>{if(i<slides.length-1){i++;show();}else o.remove();};o.querySelector('#fp').onclick=()=>{if(i>0){i--;show();}};o.querySelector('#fc').onclick=()=>o.remove();
+  slides.push('<div style="font-size:70px">🥁</div><h1>And the winner of the kitty is…</h1><p class="mut">Tap Next to reveal</p>');
+  [2,1,0].forEach(i=>{const f=fb[i];if(!f)return;
+    slides.push('<div style="font-size:80px">'+['🥇','🥈','🥉'][i]+'</div><div class="mut">'+['1st','2nd','3rd'][i]+' place</div>'+
+      '<h1>'+esc(f.name)+'</h1><div class="big">'+f.sc+'</div><div class="mut">'+f.m.map(m=>esc(m.n)).join(' &amp; ')+'</div>');});
+  slides.push('<h2>Full family leaderboard</h2><table style="width:100%">'+fb.map((f,i)=>
+    '<tr><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td class="n">'+f.sc+'</td></tr>').join('')+'</table>');
+  if(ind[0])slides.push('<div style="font-size:60px">👑</div><div class="mut">Best individual</div><h1>'+esc(ind[0].n)+'</h1>'+
+    '<div class="mut">'+esc(ind[0].f)+' · '+ind[0].sc+'</div>');
+  const aw=[],wz=best('tw'),fo=best('rs'),
+    zen=pl.filter(p=>p.pn===0&&p.fo===0&&!p.ti).sort((a,b)=>b.sc-a.sc)[0],rr=best('ae'),
+    db=pl.filter(p=>p.dp>0).sort((a,b)=>b.sc-a.sc)[0],tp=pl.filter(p=>p.ti>=300000)[0],
+    jm=pl.filter(p=>p.c1==='C').sort((a,b)=>b.sc-a.sc)[0];
+  if(wz)aw.push(['💰','Wealth Wizard',wz]);if(fo)aw.push(['🏰','Fortress Finances',fo]);
+  if(zen)aw.push(['🧘','Zen Master',zen]);if(rr)aw.push(['🎢','Rollercoaster Rider',rr]);
+  if(db)aw.push(['🛒','Dip Buyer',db]);if(jm)aw.push(['🎁','Joy Maximiser',jm]);
+  if(tp)aw.push(['🎰','Gupta-ji Gold Medal (took the hot tip)',tp]);
+  slides.push('<h2>🏅 Awards</h2><div style="text-align:left;width:100%">'+aw.map(a=>
+    '<p style="margin:10px 0"><span style="font-size:26px">'+a[0]+'</span> <b>'+a[1]+'</b><br>'+
+    '<span class="mut">'+esc(a[2].n)+' ('+esc(a[2].f)+')</span></p>').join('')+'</div>');
+  slides.push('<h2>Versus Sharma-ji</h2><div class="big">'+sh+'</div><p>That was his score. <b>'+beat+'</b> of '+fb.length+
+    ' families matched or beat him.</p><p class="mut sm">Gupta-ji (all equity) '+bots()[1].runs[R-1].sc.sc+
+    ' · Verma-ji (FD only) '+bots()[2].runs[R-1].sc.sc+' · Mehta-ji (trader) '+bots()[3].runs[R-1].sc.sc+'</p>');
+  slides.push('<h2>Group stats</h2><p>😱 '+pctv(cnt(p=>p.pn>0))+'% panic-sold after the crash</p>'+
+    '<p>🏃 '+pctv(cnt(p=>p.fo>0))+'% chased a rally</p><p>🛡️ '+pctv(cnt(p=>p.ins))+'% bought health cover</p>'+
+    '<p>🎰 '+pctv(cnt(p=>p.ti>0))+'% took the hot tip</p>'+
+    '<p>🎢 Average equity allocation '+(pl.length?Math.round(pl.reduce((s,p)=>s+p.ae,0)/pl.length):0)+'%</p>');
+  slides.push('<h2>Take these four home</h2><p style="text-align:left">1. Time in the market beats timing the market.<br><br>'+
+    '2. Money needed soon should not ride the market.<br><br>3. Insurance and an emergency fund protect compounding.<br><br>'+
+    '4. Step up your SIP when your income rises.</p>');
+  slides.push('<div style="font-size:70px">🙏</div><h1>Thank you!</h1><p class="mut">Now — who is paying for the snacks?</p>');
+  let i=0;
+  const o=overlay('<div class="body" id="fs"></div><div class="row"><button class="btn sec" id="fp" style="width:auto">←</button>'+
+    '<button class="btn acc" id="fn">Next →</button><button class="btn sec" id="fc" style="width:auto">✕</button></div>');
+  const show=()=>{o.querySelector('#fs').innerHTML='<div class="pop" style="width:100%">'+slides[i]+'</div>';
+    if(i>=1&&i<=3)confetti(2500);};
+  show();
+  o.querySelector('#fn').onclick=()=>{if(i<slides.length-1){i++;show();}else o.remove();};
+  o.querySelector('#fp').onclick=()=>{if(i>0){i--;show();}};
+  o.querySelector('#fc').onclick=()=>o.remove();
 }
 
-/* ---- host: Google Sheet sync ---- */
+/* ---------- host: sheet sync ---------- */
 function entryCount(){let n=0;Object.values(H().entries).forEach(e=>n+=Object.keys(e).length);return n;}
 async function syncSheet(silent){
-  const u=H().url;if(!u){if(!silent)toast('Add the Web App URL in Setup first');return -1;}
-  ensureSalt();
+  const hh=H(),u=hh.url;
+  if(!u){if(!silent)toast('Add the Web App URL in Setup first');return -1;}
+  gameId();
   try{
-    const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(H().salt)+'&full=1&t='+Date.now());
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
+    const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'key='+encodeURIComponent(hh.gid)+'&full=1&t='+Date.now(),{signal:ac.signal});
+    clearTimeout(t);
     const j=await r.json();if(!j||!j.ok)throw new Error('bad');
-    if(j.ctrl)H().ctrl=j.ctrl;H().status=j.status||[];
+    if(j.ctrl)hh.ctrl=j.ctrl;
+    hh.status=j.status||[];
     let n=0;(j.players||[]).forEach(p=>{if(p&&p.v===1&&p.k===hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000){addEntry(p);n++;}});
-    H().lastSync=Date.now();save();if(!silent)toast('Synced: '+n+' score'+(n===1?'':'s')+' from the sheet');return n;
-  }catch(e){if(!silent)toast('Could not read the sheet. Check the URL / deployment.');return -1;}
+    hh.lastSync=Date.now();save();
+    if(!silent)toast('Synced '+n+' score'+(n===1?'':'s')+' from the sheet');
+    return n;
+  }catch(e){if(!silent)toast('Could not read the sheet. Check the deployment.');return -1;}
 }
-ACT.saveurl=()=>{H().url=norm(($('#gurl')||{}).value);save();toast(H().url?'Link saved. Share a fresh game code!':'Link removed');render();};
-ACT.testurl=async()=>{const u=norm(($('#gurl')||{}).value);if(!u){toast('Paste the URL first');return;}
-  try{const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'ping=1');const j=await r.json();toast(j&&j.ok?'Connected to your Google Sheet ✓':'Reached it, but the reply was unexpected');}catch(e){toast('Could not connect. Re-deploy as Anyone and use the /exec URL.');}};
-ACT.newgame=()=>{const o=overlay('<div class="body"><h2>Start a fresh game?</h2><p class="mut">Clears scores on this phone and uses a new private key, so old rows in the sheet are ignored. Players must then join with the new game code.</p></div><button class="btn acc" id="yes">Yes, fresh game</button><button class="btn" id="no" style="margin-top:8px;background:rgba(255,255,255,.2)">Cancel</button>');o.querySelector('#yes').onclick=()=>{H().salt=(Math.random().toString(36)+Math.random().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10).toUpperCase();H().entries={};H().wa={};H().lock=false;save();o.remove();render();toast('New key created. Share the new game code.');};o.querySelector('#no').onclick=()=>o.remove();};
+ACT.saveurl=()=>{H().url=norm(($('#gurl')||{}).value);H().opened=false;save();toast(H().url?'Link saved':'Link removed');render();};
+ACT.testurl=async()=>{
+  const u=norm(($('#gurl')||{}).value);if(!u){toast('Paste the URL first');return;}
+  try{const r=await fetch(u+(u.indexOf('?')>-1?'&':'?')+'ping=1');const j=await r.json();
+    toast(j&&j.ok?'Connected to your Google Sheet ✓':'Reached it, but the reply was unexpected');}
+  catch(e){toast('Could not connect. Re-deploy as "Anyone" and use the /exec URL.');}
+};
+ACT.newgame=()=>{
+  const o=overlay('<div class="body"><h2>Start a new game?</h2><p class="mut">A new player code is created and the scores on this phone are cleared. Everyone will need the new code.</p></div>'+
+    '<button class="btn acc" id="yes">Yes, new game</button><button class="btn sec" id="no" style="margin-top:8px">Cancel</button>');
+  o.querySelector('#yes').onclick=()=>{
+    const hh=H();hh.gid=gid6();hh.pin=pin6();hh.entries={};hh.wa={};hh.status=[];hh.ctrl=null;hh.opened=false;
+    save();o.remove();hostBoot();render();toast('New code: '+hh.pin);};
+  o.querySelector('#no').onclick=()=>o.remove();
+};
 ACT.sync=async()=>{await syncSheet(false);render();};
 ACT.toggleauto=()=>{UI.auto=UI.auto===false;render();};
 setInterval(async()=>{
   if(S.role!=='host'||!HOSTOK||['scores','live'].indexOf(S.host.tab)<0||!H().url||UI.auto===false)return;
   const ta=document.getElementById('paste');if(ta&&ta.value)return;
-  const before=entryCount();await syncSheet(true);if(entryCount()!==before)render();
+  const wa=document.getElementById('wapaste');if(wa&&wa.value)return;
+  const sig=()=>entryCount()+'|'+JSON.stringify(H().status)+'|'+JSON.stringify(H().ctrl);
+  const before=sig();await syncSheet(true);if(sig()!==before)render();
 },5000);
 
-
-/* ---- host: LIVE control panel ---- */
-function playerSet(){const m={};Object.keys(H().entries).forEach(k=>{const e=H().entries[k],r=Object.keys(e);const p=e[r[0]];m[k]={f:p.f,n:p.n,max:Math.max.apply(null,r.map(Number)),locked:0};});
-  (H().status||[]).forEach(s=>{const k=fkey(s.f)+'|'+fkey(s.n);(m[k]=m[k]||{f:s.f,n:s.n,max:0,locked:0});m[k].st=s;});return m;}
-async function setCtrl(patch){
-  const hh=H();ensureSalt();
-  const c=Object.assign({live:true,round:0,phase:'lobby',lb:true},hh.ctrl||{},patch,{ts:Date.now()});hh.ctrl=c;save();render();
-  try{await fetch(hh.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'ctrl',key:hh.salt,hk:PIN_HASH,ctrl:c})});toast('Sent to every phone ✓');}
-  catch(e){toast('Could not reach the sheet');}
-}
-function nextStep(c){
-  const r=c.round,ph=c.phase;
-  if(!c.live||r===0||ph==='lobby')return {label:'▶ Start game: open Round 1',patch:{live:true,round:1,phase:'open'}};
-  if(ph==='open')return {label:'🎬 Reveal Round '+r+' to everyone',patch:{phase:'reveal'}};
-  if(ph==='reveal'&&r<8)return {label:'➡ Open Round '+(r+1)+': '+ROUNDS[r].title,patch:{round:r+1,phase:'open'}};
-  if(ph==='reveal'&&r>=8)return {label:'🎉 Game over: show the Grand Finale',patch:{phase:'final'},finale:true};
-  return {label:'🎉 Replay the Grand Finale',patch:{},finale:true};
-}
-function liveView(){
-  const hh=H(),c=hh.ctrl||{live:true,round:0,phase:'lobby',lb:true},r=c.round||0,ph=c.phase,ps=playerSet();
-  const keys=Object.keys(ps),joined=keys.length;
-  let locked=0,done=0;const waitingNames=[];
-  keys.forEach(k=>{const p=ps[k];const isDone=p.max>=r&&r>0,isLocked=isDone||(p.st&&+p.st.r===r&&(p.st.state==='locked'||p.st.state==='done'));
-    if(isDone)done++;if(isLocked)locked++;else if(r>0)waitingNames.push(p.n+' ('+p.f+')');});
-  const R=r>0?ROUNDS[r-1]:null,nx=nextStep(c);
-  const phaseTxt=!c.live?'Free-play (players move at their own pace)':r===0?'Lobby: waiting to start':ph==='open'?'Round '+r+' is OPEN for decisions':ph==='reveal'?'Round '+r+' REVEALED':'Game finished';
-  let h='<div class="top"><div class="brand">🎬 Live control</div><span class="pill '+(c.live?'g':'y')+'">'+(c.live?'LIVE':'Free-play')+'</span></div>';
-  h+='<div class="card hero"><div class="xs mut">'+phaseTxt+'</div>'+(R?'<h2 style="margin-top:4px">'+R.emoji+' Round '+r+' · '+esc(R.title)+'</h2><p style="margin:6px 0 0">'+esc(R.brief)+'</p>':'<h2 style="margin-top:4px">Ready when you are 🎙️</h2><p style="margin:6px 0 0">Share the game link in the group. When everyone has joined, start the game.</p>')+'</div>';
-  h+='<div class="card"><div class="grid2 c"><div><div class="xs mut">Joined</div><div class="big">'+joined+'</div></div><div><div class="xs mut">'+(ph==='open'?'Locked in':'Finished round')+'</div><div class="big">'+(r>0?(ph==='open'?locked:done):'-')+'<span class="mut" style="font-size:16px">/'+joined+'</span></div></div></div>'+
-     (r>0&&ph==='open'&&waitingNames.length?'<div class="xs mut" style="margin-top:8px">Still deciding: '+esc(waitingNames.slice(0,8).join(', '))+(waitingNames.length>8?' +'+(waitingNames.length-8)+' more':'')+'</div>':'')+
-     '<button class="btn" style="margin-top:12px" data-act="hnext">'+esc(nx.label)+'</button>'+
-     '<div class="row wrap" style="margin-top:8px"><button class="btn ghost sm" data-act="hback">↩ Undo last step</button>'+(r>0?'<button class="btn sec sm" data-act="bigreveal" data-r="'+r+'">📺 Big screen</button>':'')+'<button class="btn sec sm" data-act="sync">🔄 Refresh</button></div></div>';
-  if(R&&ph!=='open')h+='<div class="card"><h3>🗣️ Talking points</h3><p class="sm">• '+esc(R.talk[0])+'</p><p class="sm">• '+esc(R.talk[1])+'</p><div class="chip p">'+esc(R.headline)+'</div></div>';
-  if(R&&ph==='open')h+='<div class="card sm"><b>Say this:</b> "'+esc(R.hint)+'" Then give everyone a minute to argue as couples. 😄</div>';
-  h+='<div class="card"><h3>Options</h3><div class="row wrap"><button class="btn sec sm" data-act="copyinvite">📣 Copy invite message</button><button class="btn sec sm" data-act="toggleboard">Leaderboard for players: '+(c.lb===false?'HIDDEN':'SHOWN')+'</button><button class="btn ghost sm" data-act="togglelive">'+(c.live?'Switch to free-play':'Go live')+'</button></div>'+
-     '<p class="xs mut" style="margin:8px 0 0">Last sync: '+(hh.lastSync?new Date(hh.lastSync).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}):'never')+'. This screen refreshes by itself every 5 seconds.</p></div>';
-  return h;
-}
-ACT.hnext=()=>{const c=H().ctrl||{live:true,round:0,phase:'lobby'};const n=nextStep(c);if(n.finale){setCtrl(n.patch);syncSheet(true).then(()=>finale());return;}setCtrl(n.patch);};
-ACT.hback=()=>{const c=H().ctrl;if(!c||!c.live)return;if(c.phase==='reveal')setCtrl({phase:'open'});else if(c.phase==='open'&&c.round>1)setCtrl({round:c.round-1,phase:'reveal'});else if(c.phase==='open'&&c.round===1)setCtrl({round:0,phase:'lobby'});else if(c.phase==='final')setCtrl({phase:'reveal'});};
-ACT.toggleboard=()=>{const c=H().ctrl||{};setCtrl({lb:c.lb===false});};
-ACT.togglelive=()=>{const c=H().ctrl||{live:true};setCtrl({live:!c.live});};
-ACT.copyinvite=()=>{const url=location.href.split('#')[0].split('?')[0];copy('🪙 *Kitty Wealth Quest* is ready!\nOpen: '+url+'\nTap "I am a player", enter your *family name* and *your name*. Both partners use the same family name, then play on your own phones or together.\nWe start in a few minutes!');};
-
-/* ---- host actions ---- */
-ACT.savesetup=()=>{H().fams=($('#fams').value||'').split('\n').map(norm).filter(Boolean);H().lock=$('#lock').checked;save();toast('Saved');render();};
-ACT.copycode=()=>{copy('🪙 *Kitty Wealth Quest* is live!\nOpen the game link, tap "I am a player", paste this Game Code and join:\n\n'+gameCode());};
-ACT.resethost=()=>{const o=overlay('<div class="body"><h2>Reset all host data?</h2><p class="mut">Families, scores and WhatsApp-mode progress will be cleared.</p></div><button class="btn red" id="yes">Yes, reset</button><button class="btn acc" id="no" style="margin-top:8px">Cancel</button>');o.querySelector('#yes').onclick=()=>{S.host=defHost();save();o.remove();render();};o.querySelector('#no').onclick=()=>o.remove();};
-ACT.msgopen=t=>copy(openMsg(+t.dataset.r));
-ACT.msgreveal=t=>copy(revealMsg(+t.dataset.r));
+/* ---------- host actions ---------- */
+ACT.savesetup=()=>{H().fams=($('#fams').value||'').split('\n').map(norm).filter(Boolean);save();setCtrl({fams:H().fams});};
+ACT.copycode=()=>copy(inviteMsg());
+ACT.resethost=()=>{
+  const o=overlay('<div class="body"><h2>Reset all host data?</h2><p class="mut">Families, scores and WhatsApp progress on this phone are cleared. The sheet keeps its rows.</p></div>'+
+    '<button class="btn red" id="yes">Yes, reset</button><button class="btn sec" id="no" style="margin-top:8px">Cancel</button>');
+  o.querySelector('#yes').onclick=()=>{S.host=defHost();save();o.remove();hostBoot();render();};
+  o.querySelector('#no').onclick=()=>o.remove();
+};
 ACT.bigreveal=t=>bigReveal(+t.dataset.r);
-ACT.addscores=()=>{const ps=parsePayloads(($('#paste')||{}).value||'');ps.forEach(addEntry);UI.round=0;save();toast(ps.length?('Added '+ps.length+' score'+(ps.length>1?'s':'')):'No valid score codes found');render();};
+ACT.addscores=()=>{const ps=parsePayloads(($('#paste')||{}).value||'');ps.forEach(addEntry);UI.round=0;save();
+  toast(ps.length?('Added '+ps.length+' score'+(ps.length>1?'s':'')):'No valid score codes found');render();};
 ACT.clearscores=()=>{H().entries={};H().wa={};save();render();};
 ACT.board=t=>{UI.board=t.dataset.b;render();};
 ACT.finale=()=>finale();
 ACT.copypost=()=>copy(postMsg(UI.waRound||1));
-ACT.waresolve=()=>{const r=UI.waRound||1;const res=resolveWA(r,($('#wapaste')||{}).value||'');$('#waout').innerHTML=(res.found?res.msgs.map(m=>'<div>'+esc(m)+'</div>').join(''):'<div>No valid reply lines found. Format: Family/Name: 20 30 40 10 B</div>')+(res.ok?'<div class="b" style="margin-top:6px">'+res.ok+' resolved. Check the 🏆 tab.</div>':'');UI.round=r;};
+ACT.waresolve=()=>{
+  const r=UI.waRound||1,res=resolveWA(r,($('#wapaste')||{}).value||'');
+  $('#waout').innerHTML=(res.found?res.msgs.map(m=>'<div>'+esc(m)+'</div>').join('')
+    :'<div>No valid reply lines found. The format is: Family/Name: 20 30 40 10 B</div>')+
+    (res.ok?'<div class="b" style="margin-top:7px">'+res.ok+' resolved — check the 🏆 tab.</div>':'');
+  UI.round=r;
+};
 ACT.copyresults=()=>copy(resultsMsg(UI.waRound||1));
-document.addEventListener('change',e=>{if(e.target.id==='waround'){UI.waRound=+e.target.value;render();}});
 
-
-/* ---- host PIN gate (client-side deterrent) ---- */
+/* ---------- host console lock ---------- */
 const PIN_HASH="80edc3e73ab1c5e077204b857ff3df6f8501b5733768e05cc9f9bd3be36e9571";
 function sha256(str){
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -980,9 +1675,13 @@ function sha256(str){
   w[n>>2]|=0x80<<(24-(n%4)*8);const L=(((n+8)>>6)+1)*16;w[L-1]=n*8;
   let H0=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
   const rr=(x,c)=>(x>>>c)|(x<<(32-c));
-  for(let o=0;o<L;o+=16){const a=w.slice(o,o+16);for(let i=16;i<64;i++){const s0=rr(a[i-15]|0,7)^rr(a[i-15]|0,18)^((a[i-15]|0)>>>3),s1=rr(a[i-2]|0,17)^rr(a[i-2]|0,19)^((a[i-2]|0)>>>10);a[i]=((a[i-16]|0)+s0+(a[i-7]|0)+s1)|0;}
+  for(let o=0;o<L;o+=16){const a=w.slice(o,o+16);
+    for(let i=16;i<64;i++){const s0=rr(a[i-15]|0,7)^rr(a[i-15]|0,18)^((a[i-15]|0)>>>3),s1=rr(a[i-2]|0,17)^rr(a[i-2]|0,19)^((a[i-2]|0)>>>10);
+      a[i]=((a[i-16]|0)+s0+(a[i-7]|0)+s1)|0;}
     let [A,B,C,D,E,F,G,Hh]=H0;
-    for(let i=0;i<64;i++){const S1=rr(E,6)^rr(E,11)^rr(E,25),ch=(E&F)^(~E&G),t1=(Hh+S1+ch+K[i]+(a[i]|0))|0,S0=rr(A,2)^rr(A,13)^rr(A,22),mj=(A&B)^(A&C)^(B&C),t2=(S0+mj)|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;}
+    for(let i=0;i<64;i++){const S1=rr(E,6)^rr(E,11)^rr(E,25),ch=(E&F)^(~E&G),t1=(Hh+S1+ch+K[i]+(a[i]|0))|0,
+      S0=rr(A,2)^rr(A,13)^rr(A,22),mj=(A&B)^(A&C)^(B&C),t2=(S0+mj)|0;
+      Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;}
     H0=[H0[0]+A|0,H0[1]+B|0,H0[2]+C|0,H0[3]+D|0,H0[4]+E|0,H0[5]+F|0,H0[6]+G|0,H0[7]+Hh|0];}
   return H0.map(x=>('00000000'+(x>>>0).toString(16)).slice(-8)).join('');
 }
@@ -990,49 +1689,83 @@ let HOSTOK=false;try{HOSTOK=sessionStorage.getItem('kwq_h')==='1';}catch(e){}
 let PIN_FAILS=0;
 function lockUntil(){try{return +localStorage.getItem('kwq_lk')||0;}catch(e){return 0;}}
 function pinView(){
-  return '<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div><div class="card c" style="padding:24px 14px"><div style="font-size:44px">🔐</div><h2>Host access</h2><p class="mut sm">Enter the 6-digit host code</p>'+
-   '<div class="otp" id="otp">'+[0,1,2,3,4,5].map(i=>'<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="'+(i?'off':'one-time-code')+'" data-otp="'+i+'" aria-label="Digit '+(i+1)+'">').join('')+'</div>'+
-   '<div id="otpmsg" class="sm" style="min-height:20px"></div><button class="btn" data-act="pinok">Unlock</button><button class="btn ghost" style="margin-top:8px" data-act="home">← Back</button></div>';
+  return '<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div>'+
+   '<div class="card c" style="padding:26px 16px"><div style="font-size:46px">🔐</div><h2>Host console</h2>'+
+   '<p class="mut sm">Enter your 6-digit host code</p>'+
+   '<div class="otp" id="otp">'+[0,1,2,3,4,5].map(i=>
+     '<input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="'+(i?'off':'one-time-code')+'" data-otp="'+i+'" aria-label="Digit '+(i+1)+'">').join('')+'</div>'+
+   '<div id="otpmsg" class="sm" style="min-height:22px"></div><button class="btn" data-act="pinok">Unlock</button>'+
+   '<button class="btn ghost" style="margin-top:9px" data-act="home">← Back</button></div>';
 }
 function otpBoxes(){return Array.prototype.slice.call(document.querySelectorAll('[data-otp]'));}
-function otpMsg(t,bad){const m=document.getElementById('otpmsg');if(m){m.textContent=t;m.style.color=bad?'#c92a2a':'#6b6f8d';}}
+function otpMsg(t,bad){const m=document.getElementById('otpmsg');if(m){m.textContent=t;m.style.color=bad?'#ff7b8a':'#a7aad4';}}
 function pinSubmit(){
-  const bx=otpBoxes();const v=bx.map(x=>x.value).join('');
-  const lk=lockUntil()-Date.now();if(lk>0){otpMsg('Too many tries. Wait '+Math.ceil(lk/1000)+'s.',true);return;}
+  const bx=otpBoxes(),v=bx.map(x=>x.value).join('');
+  const lk=lockUntil()-Date.now();
+  if(lk>0){otpMsg('Too many tries. Wait '+Math.ceil(lk/1000)+'s.',true);return;}
   if(v.length<6){otpMsg('Enter all 6 digits',true);return;}
-  if(sha256('kwq|'+v)===PIN_HASH){HOSTOK=true;PIN_FAILS=0;try{sessionStorage.setItem('kwq_h','1');}catch(e){}render();return;}
-  PIN_FAILS++;const o=document.getElementById('otp');o.className='otp bad';setTimeout(()=>{o.className='otp';},450);
-  bx.forEach(x=>x.value='');bx[0].focus();
-  if(PIN_FAILS>=5){try{localStorage.setItem('kwq_lk',String(Date.now()+30000));}catch(e){}PIN_FAILS=0;otpMsg('Too many wrong tries. Locked for 30 seconds.',true);}
+  if(sha256('kwq|'+v)===PIN_HASH){HOSTOK=true;PIN_FAILS=0;try{sessionStorage.setItem('kwq_h','1');}catch(e){}buzz(40);render();return;}
+  PIN_FAILS++;const o=document.getElementById('otp');o.className='otp bad';setTimeout(()=>{o.className='otp';},470);
+  bx.forEach(x=>{x.value='';x.classList.remove('filled');});bx[0].focus();buzz([40,60,40]);
+  if(PIN_FAILS>=5){try{localStorage.setItem('kwq_lk',String(Date.now()+30000));}catch(e){}PIN_FAILS=0;
+    otpMsg('Too many wrong tries. Locked for 30 seconds.',true);}
   else otpMsg('Wrong code. Try again.',true);
 }
 ACT.pinok=()=>pinSubmit();
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;
-  t.value=t.value.replace(/\D/g,'').slice(-1);const bx=otpBoxes(),i=+t.dataset.otp;
-  if(t.value&&i<5)bx[i+1].focus();if(bx.every(x=>x.value))pinSubmit();});
-document.addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;const bx=otpBoxes(),i=+t.dataset.otp;
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;
+  t.value=t.value.replace(/\D/g,'').slice(-1);t.classList.toggle('filled',!!t.value);
+  const bx=otpBoxes(),i=+t.dataset.otp;
+  if(t.value&&i<5)bx[i+1].focus();
+  if(bx.every(x=>x.value))pinSubmit();
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;const bx=otpBoxes(),i=+t.dataset.otp;
   if(e.key==='Backspace'&&!t.value&&i>0){bx[i-1].value='';bx[i-1].focus();}
-  else if(e.key==='ArrowLeft'&&i>0)bx[i-1].focus();else if(e.key==='ArrowRight'&&i<5)bx[i+1].focus();else if(e.key==='Enter')pinSubmit();});
-document.addEventListener('paste',e=>{const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;
-  const d=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,6);if(!d)return;e.preventDefault();
-  otpBoxes().forEach((x,i)=>x.value=d[i]||'');if(d.length===6)pinSubmit();else otpBoxes()[Math.min(d.length,5)].focus();});
+  else if(e.key==='ArrowLeft'&&i>0)bx[i-1].focus();
+  else if(e.key==='ArrowRight'&&i<5)bx[i+1].focus();
+  else if(e.key==='Enter')pinSubmit();
+});
+document.addEventListener('paste',e=>{
+  const t=e.target;if(!t.dataset||t.dataset.otp===undefined)return;
+  const d=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,6);
+  if(!d)return;e.preventDefault();
+  otpBoxes().forEach((x,i)=>{x.value=d[i]||'';x.classList.toggle('filled',!!x.value);});
+  if(d.length===6)pinSubmit();else otpBoxes()[Math.min(d.length,5)].focus();
+});
 
-
-/* ---- render ---- */
-let _lastTab='';
+/* ---------- render ---------- */
+let _lastTab='',_lastSig='';
+function viewSig(){
+  if(S.role==='home')return 'home';
+  if(S.role==='host')return 'host:'+(HOSTOK?S.host.tab:'lock');
+  if(!S.p)return 'join:'+(S.cfg&&S.cfg.g?'1':'0');
+  if(!S.p.authed)return 'pin';
+  return 'p:'+UI.tab+':'+S.p.st.r+':'+S.p.phase+':'+(UI.calc?'c':'');
+}
 function render(){
   const app=$('#app');let h='';
-  if(S.role==='host'&&HOSTOK&&(S.host.tab==='scores'||S.host.tab==='live')&&_lastTab!==S.host.tab&&S.host.url){setTimeout(()=>{const b=entryCount();syncSheet(true).then(()=>{if(entryCount()!==b)render();});},50);}
+  if(S.role==='host'&&HOSTOK&&(S.host.tab==='scores'||S.host.tab==='live')&&_lastTab!==S.host.tab&&S.host.url){
+    setTimeout(()=>{const b=entryCount();syncSheet(true).then(()=>{if(entryCount()!==b)render();});},50);}
   _lastTab=(S.role==='host'&&HOSTOK)?S.host.tab:'';
+  if(S.role==='host'&&HOSTOK)hostBoot();
   if(S.role==='home')h=homeView();
-  else if(S.role==='host'&&!HOSTOK){h=pinView();}
-  else if(S.role==='host'){const t=S.host.tab==='rounds'?'live':S.host.tab;h=t==='live'?liveView():t==='setup'?setupView():t==='scores'?scoresView():t==='wa'?waView():guideView();}
+  else if(S.role==='host'&&!HOSTOK)h=pinView();
+  else if(S.role==='host'){const t=S.host.tab==='rounds'?'live':S.host.tab;
+    h=t==='live'?liveView():t==='setup'?setupView():t==='scores'?scoresView():t==='wa'?waView():guideView();}
   else{
-    if(!S.p)h='<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div>'+joinView();
+    if(!S.p||!S.p.authed)h='<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div>'+joinView();
     else h=UI.tab==='rules'?rulesView():UI.tab==='me'?meView():UI.tab==='board'?pboardView():playView();
   }
-  app.innerHTML=h;if(S.role==='host'&&!HOSTOK){$('#nav').style.display='none';const f=document.querySelector('[data-otp="0"]');if(f)try{f.focus();}catch(e){}}else nav();
-  if(S.role==='player'&&S.p&&UI.tab==='play'&&S.p.phase==='play'&&S.p.st.r<8&&document.getElementById('meters'))liveDecision();
+  const sig=viewSig();
+  app.className=(sig!==_lastSig)?'anim':'';
+  _lastSig=sig;
+  app.innerHTML=h;
+  nav();
+  if(S.role==='host'&&!HOSTOK){const f=document.querySelector('[data-otp="0"]');if(f)try{f.focus();}catch(e){}}
+  if(S.role==='player'&&S.p&&!S.p.authed){const f=document.querySelector('[data-pin="0"]');if(f)try{f.focus();}catch(e){}}
+  if(S.role==='player'&&S.p&&S.p.authed&&UI.tab==='play'&&S.p.phase==='play'&&S.p.st.r<8&&document.getElementById('meters'))liveDecision();
+  countUp();
 }
 render();
 
