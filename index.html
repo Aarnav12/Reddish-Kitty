@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitty Wealth Quest</title>
+<meta name="theme-color" content="#5b3df5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%AA%99%3C/text%3E%3C/svg%3E">
+<style>
+:root{--ink:#1f2340;--mut:#6b6f8d;--bg:#fbf6ec;--card:#fff;--line:#ece4d3;--pri:#5b3df5;--pri2:#ede9ff;--acc:#ffb400;--grn:#0ca678;--red:#e03131;--L:#2f9be8;--D:#7c6cf0;--E:#0ca678;--G:#f2a516;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+#app{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px 12px}
+h1,h2,h3{margin:0;line-height:1.2}
+h2{font-size:19px}h3{font-size:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 10px}
+.brand{font-weight:800;font-size:18px;letter-spacing:-.3px}
+.pill{background:var(--pri2);color:var(--pri);border-radius:99px;padding:4px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.pill.g{background:#d3f9e8;color:#087f5b}.pill.y{background:#fff1c9;color:#8a5a00}.pill.r{background:#ffe3e3;color:#c92a2a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:0 1px 0 rgba(31,35,64,.04)}
+.card.hero{background:linear-gradient(135deg,#5b3df5,#8b5cf6);color:#fff;border:0}
+.card.hero .mut{color:#e5defe}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}.c{text-align:center}.b{font-weight:700}
+.row{display:flex;gap:8px;align-items:center}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{appearance:none;border:0;background:var(--pri);color:#fff;font:inherit;font-weight:700;padding:13px 16px;border-radius:14px;width:100%;cursor:pointer;min-height:48px}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--pri2);color:var(--pri)}.btn.ghost{background:transparent;color:var(--pri);border:1.5px solid var(--pri2)}
+.btn.acc{background:var(--acc);color:#3a2800}.btn.red{background:#ffe3e3;color:#c92a2a}
+.btn.sm{padding:8px 12px;min-height:38px;width:auto;font-size:14px;border-radius:12px}
+.btn[disabled]{opacity:.45}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+.bar{height:10px;border-radius:99px;background:#efe8d8;overflow:hidden;display:flex}
+.bar>i{display:block;height:100%}
+.bL{background:var(--L)}.bD{background:var(--D)}.bE{background:var(--E)}.bG{background:var(--G)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.prog{display:flex;gap:4px;margin:0 0 10px}.prog i{flex:1;height:6px;border-radius:9px;background:#e6dfcf}.prog i.on{background:var(--pri)}.prog i.cur{background:var(--acc)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav button{flex:1;background:none;border:0;font:inherit;font-size:11px;font-weight:700;color:var(--mut);padding:6px 2px;border-radius:12px}
+.nav button b{display:block;font-size:20px;line-height:1.1}
+.nav button.on{color:var(--pri);background:var(--pri2)}
+.sl{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;margin:8px 0}
+.sl input[type=range]{width:100%;accent-color:var(--pri);height:30px}
+.sl .v{text-align:right;font-weight:800}
+.chip{display:inline-block;background:#f4efe3;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.chip.g{background:#d3f9e8;color:#087f5b}.chip.r{background:#ffe3e3;color:#c92a2a}.chip.y{background:#fff1c9;color:#8a5a00}.chip.p{background:var(--pri2);color:var(--pri)}
+.opt{display:block;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0;cursor:pointer}
+.opt.sel{border-color:var(--pri);background:var(--pri2)}
+.opt input{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+td.n,th.n{text-align:right}
+.big{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.lesson{background:#fff8dc;border:1px solid #ffe08a;border-radius:14px;padding:12px}
+.lesson p{margin:4px 0}
+.up{color:var(--grn);font-weight:800}.dn{color:var(--red);font-weight:800}
+details{border-top:1px solid var(--line);padding:8px 0}details:first-of-type{border-top:0}
+summary{font-weight:700;cursor:pointer;padding:4px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
+.tabs button{flex:0 0 auto;border:0;background:#efe8d8;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--pri);color:#fff}
+.key{font:800 26px/1 ui-monospace,Menlo,monospace;letter-spacing:3px;background:var(--pri2);color:var(--pri);padding:8px 12px;border-radius:12px;display:inline-block}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:linear-gradient(160deg,#241a63,#5b3df5 60%,#8b5cf6);color:#fff;z-index:50;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+.overlay .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px}
+.overlay .mut{color:#d9d0ff}
+.overlay .big{font-size:42px}
+.pod{display:flex;gap:6px;align-items:flex-end;justify-content:center;width:100%;margin-top:6px}
+.pod>div{flex:1;background:rgba(255,255,255,.15);border-radius:14px 14px 0 0;padding:10px 4px;font-weight:800}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));background:#1f2340;color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;z-index:60;font-size:14px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{height:8px;border-radius:9px;background:#efe8d8;overflow:hidden;margin-top:3px}.mini>i{display:block;height:100%;background:var(--pri)}
+.ghost-row td{color:var(--mut);font-style:italic}
+pre.copy{white-space:pre-wrap;background:#f4efe3;border-radius:12px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace;user-select:all;margin:6px 0}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s ease-out}
+
+select{background-image:linear-gradient(45deg,transparent 50%,#6b6f8d 50%),linear-gradient(135deg,#6b6f8d 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto;width:20px!important;height:20px}
+.nav{justify-content:center}.nav button{max-width:130px}
+.bar>i,.mini>i{-webkit-transition:width .2s;transition:width .2s}
+#fatal{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#ffe3e3;color:#7a1212;border:1px solid #e03131;border-radius:12px;padding:12px;font-size:13px}
+@media (min-width:700px){
+  #app{max-width:760px;padding-left:20px;padding-right:20px}
+  body{font-size:16px}
+  .nav button{font-size:12px}
+  .grid2{gap:12px}
+  .key{font-size:30px}
+}
+@media (min-width:1100px){
+  #app{max-width:920px}
+  .big{font-size:36px}
+  .nav{max-width:920px;left:50%;right:auto;width:100%;transform:translateX(-50%);border-radius:16px 16px 0 0;border:1px solid var(--line)}
+}
+@media (max-width:360px){
+  .sl{grid-template-columns:78px 1fr 40px}.btn{padding:12px}.big{font-size:26px}.brand{font-size:16px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .overlay .body{justify-content:flex-start}.nav button b{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.btn:active{transform:none}}
+@media (prefers-color-scheme:dark){html{color-scheme:light}}
+</style>
+</head>
+<body>
+<div id="fatal"></div>
+<noscript><p style="padding:20px">Please enable JavaScript to play Kitty Wealth Quest.</p></noscript>
+<div id="app"><p style="padding:30px;text-align:center;color:#6b6f8d">Loading Kitty Wealth Quest…</p></div>
+<nav class="nav" id="nav"></nav>
+<script>
+window.onerror=function(m,u,l,c){var f=document.getElementById("fatal");if(f){f.style.display="block";f.textContent="Something went wrong ("+m+" line "+l+"). Try reloading; if it persists, tap Reset in the host Setup tab or clear this site's data.";}};
+/* ===== ENGINE (pure logic; shared by app and tests) ===== */
+const BK = ['L','D','E','G'];
+const BNAME = {L:'Liquid & Emergency',D:'Debt / Fixed Income',E:'Equity / Growth',G:'Gold / Hedge'};
+const BEMO = {L:'💧',D:'🏦',E:'📈',G:'🪙'};
+const CFG = {
+  start: 1000000, surplus: 600000, monthlyExp: 70000, buffer: 420000,
+  switchCost: 0.005, sellCost: {L:0, D:0.005, G:0.015, E:0.02}, rounds: 8,
+  goalWeights: {short:25, med:30, long:45}
+};
+const GOALS = [
+  {id:'short', emoji:'✈️', name:'Dream family holiday + car refresh', due:3, base:500000, label:'Short term'},
+  {id:'med',   emoji:'🎓', name:"Kids' college / home down-payment", due:6, base:1800000, label:'Medium term'},
+  {id:'long',  emoji:'🌅', name:'Freedom Fund (retire-ready corpus)', due:8, base:3800000, label:'Long term', check:true}
+];
+/* ret = annual return for the round (year); infl = CPI; hidden to players until reveal */
+const ROUNDS = [
+ {n:1, year:'Year 1', emoji:'🎉', title:'Diwali Bonus & Bull-Run Vibes',
+  brief:'Markets are buzzing, your cousin is posting profit screenshots, and a ₹2,00,000 Diwali bonus has landed.',
+  hint:'Good mood in the market. Mood can change faster than your FD rate.',
+  ret:{L:6.0,D:7.5,E:22,G:5}, infl:5.0, bonus:true, shock:null,
+  headline:'Calm bull market: equity +22%',
+  talk:['Great year! Ask: "Who felt like going 100% equity after seeing the returns?"','Point out how small the gap is between FD (7.5%) and equity (22%) in one year, and how hard it is to repeat.'],
+  card:{id:'bonus', title:'🎁 What do you do with the ₹2,00,000 bonus?', opts:[
+    {k:'A', label:'Invest all of it', sub:'Full ₹2,00,000 joins your portfolio', cash:200000, disc:0},
+    {k:'B', label:'Family health cover + invest rest', sub:'₹25,000 for cover, ₹1,75,000 invested', cash:175000, disc:6, flag:{insured:true}},
+    {k:'C', label:'Treat the family, invest a little', sub:'₹1,50,000 on fun, ₹50,000 invested', cash:50000, disc:0, flag:{fun:true}}
+  ]}},
+ {n:2, year:'Year 2', emoji:'🔥', title:'Inflation Heats Up',
+  brief:'Petrol, vegetables and school fees are all up. Everyone at the kitty is complaining about "mehengai". Rate-hike chatter is everywhere.',
+  hint:'Prices are rising faster than usual. Think about what loses value quietly.',
+  ret:{L:6.5,D:6.0,E:8,G:20}, infl:8.5, shock:{amt:300000, insured:30000, label:'Parent hospitalised: ₹3,00,000 bill'},
+  headline:'Inflation 8.5%; gold +20%, equity +8%, debt dips to 6%',
+  talk:['Ask who is worried about FD returns vs inflation. Real return = return minus inflation.','Ask: "Who had health cover? Who paid from the emergency fund?" (a hospital bill can show up any year).'],
+  card:null},
+ {n:3, year:'Year 3', emoji:'📉', title:'Market Crash + Holiday Bill Due',
+  brief:'Global headlines are scary and WhatsApp forwards say "sell everything". The family holiday + car refresh payment is due at the end of this year.',
+  hint:'A big goal is due this year. Money needed soon should not depend on the market mood.',
+  ret:{L:6.0,D:9.5,E:-20,G:11}, infl:5.5, shock:null, goalDue:'short',
+  headline:'Crash: equity -20%; rate cut lifts debt +9.5%, gold +11%',
+  talk:['This is the classic horizon mismatch: short-term goal, long-term asset. Ask who had to sell equity at the bottom.','Debt funds gained from the rate cut. That is diversification doing its quiet job.'],
+  card:null},
+ {n:4, year:'Year 4', emoji:'🚀', title:'The Rebound (and a Hot Tip)',
+  brief:'Markets are bouncing hard. A friend at the kitty swears by an unlisted "guaranteed 3x in a year" opportunity.',
+  hint:'After a scare, some people are still scared and some are overexcited. Which one are you?',
+  ret:{L:6.0,D:7.5,E:30,G:-2}, infl:4.5, shock:null,
+  headline:'Rebound: equity +30%; gold dips -2%',
+  talk:['Those who sold in Year 3 locked in the loss and missed this. Ask for a show of hands.','The market does not announce the bottom. Time in the market beats timing the market.'],
+  card:{id:'tip', title:'💬 "Guaranteed 3x" hot tip: how much do you put in?', opts:[
+    {k:'A', label:'Politely ignore it', sub:'No money goes in', cash:0, disc:5, tip:0},
+    {k:'B', label:'Try a small ₹1,00,000', sub:'Just to see what happens', cash:-100000, disc:-3, tip:100000},
+    {k:'C', label:'Go big with ₹3,00,000', sub:'What if it really works?', cash:-300000, disc:-10, tip:300000}
+  ]}},
+ {n:5, year:'Year 5', emoji:'😴', title:'Sideways Market & a Pay Hike',
+  brief:'Markets are going nowhere and everyone is bored. Meanwhile, you got a raise of ₹10,000 a month.',
+  hint:'Boring years are when habits get built (or lifestyles creep).',
+  ret:{L:5.75,D:7.0,E:10,G:4}, infl:4.5, shock:null,
+  headline:'Sideways year: equity +10%, debt 7%, gold +4%',
+  talk:['Ask: "Where did your last raise go?" Lifestyle creep is the silent wealth killer.','A step-up SIP (raising your monthly investment with each raise) is one of the strongest habits you can have.'],
+  card:{id:'stepup', title:'💼 Your ₹10,000/month raise: where does it go?', opts:[
+    {k:'A', label:'Step up the monthly investment by ₹10,000', sub:'+₹1,20,000 a year from next year', cash:0, disc:5, stepup:120000},
+    {k:'B', label:'Half invest, half enjoy', sub:'+₹60,000 a year from next year', cash:0, disc:3, stepup:60000},
+    {k:'C', label:'Upgrade the lifestyle', sub:'New gadgets, new car EMI. Investments stay the same', cash:0, disc:0, stepup:0}
+  ]}},
+ {n:6, year:'Year 6', emoji:'🎓', title:'Rally & College Fees Due',
+  brief:'Equity markets are on fire again. The big education / down-payment goal is due at the end of this year.',
+  hint:'Another big goal arrives. Markets are cheerful, which is exactly when people take too much risk.',
+  ret:{L:5.5,D:6.5,E:24,G:0}, infl:4.5, shock:null, goalDue:'med',
+  headline:'Rally: equity +24%, gold flat',
+  talk:['Rallies feel great. Ask how many people raised equity because "it is working".','A goal two years out needs safer money. Equity in a rally can be tempting but it is the wrong bucket for the fee.'],
+  card:null},
+ {n:7, year:'Year 7', emoji:'🌪️', title:'Slowdown & Income Wobble',
+  brief:'Business is slow. Your side income dries up for a few months and the family dips into savings. Markets wobble.',
+  hint:'Income can pause even when life expenses do not. How many months of cushion do you hold?',
+  ret:{L:5.5,D:8.5,E:-5,G:12}, infl:4.0, shock:{amt:400000, insured:400000, label:'Income gap: ₹4,00,000 pulled from savings'},
+  headline:'Slowdown: equity -5%, debt +8.5%, gold +12%',
+  talk:['Emergency fund = 6 months of expenses. Ask who could have handled this without selling anything.','Gold and debt did their job as shock absorbers while equity paused.'],
+  card:null},
+ {n:8, year:'Year 8', emoji:'🌅', title:'The Final Stretch',
+  brief:'Inflation is cooling and markets look healthy. Your Freedom Fund target arrives this year. How close is the family?',
+  hint:'Final-year risk is the loss you cannot recover from. How much should you still gamble?',
+  ret:{L:5.5,D:7.0,E:16,G:5}, infl:4.0, shock:null, goalDue:'long',
+  headline:'Healthy finish: equity +16%, debt 7%, gold +5%',
+  talk:['Compounding rewards patience. Compare the final numbers with Sharma-ji and Gupta-ji.','Wealth = discipline x time x asset allocation. Not predictions.'],
+  card:null}
+];
+
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sum=o=>BK.reduce((s,k)=>s+o[k],0);
+function inflIdx(upto){let i=1;for(let r=1;r<=upto;r++)i*=1+ROUNDS[r-1].infl/100;return i;}
+function goalCost(g,upto){return Math.round(g.base*inflIdx(upto));}
+
+function newState(name){
+  return {name:name||'', r:0, h:{L:CFG.start,D:0,E:0,G:0}, paid:{}, fl:{insured:false,fun:false,stepup:0,tip:0,card1:''},
+          hist:[], res:[], pn:0, fo:0, dp:0, eqw:[], init:true};
+}
+const total=h=>sum(h);
+
+/* Pay an amount out of the portfolio: liquid first, then debt, gold, equity (with exit friction) */
+function payOut(h,amt){
+  let need=amt, got=0, sold={L:0,D:0,E:0,G:0};
+  for(const k of ['L','D','G','E']){
+    if(need<=0.5)break;
+    const fr=CFG.sellCost[k];
+    const gross=Math.min(h[k], need/(1-fr));
+    const net=gross*(1-fr);
+    h[k]-=gross; sold[k]=gross; need-=net; got+=net;
+  }
+  return {got, short:Math.max(0,need), sold};
+}
+function normAlloc(a){const s=sum(a)||1;const o={};BK.forEach(k=>o[k]=a[k]/s);return o;}
+
+/* Round-start cash: surplus (+ any step-up) and bonus. Returns holdings with new cash in L */
+function startOfRound(st,r){
+  const h={...st.h};
+  const add=CFG.surplus+(r>=6?st.fl.stepup:0)+(r===1?0:0);
+  h.L+=add;
+  return {h,add};
+}
+/* Choose card option effects (pure) */
+function cardOpt(r,k){const c=ROUNDS[r-1].card;return c?c.opts.find(o=>o.k===k)||c.opts[0]:null;}
+
+/* Play one round; alloc = {L,D,E,G} percents summing 100; cardKey optional */
+function playRound(st0,alloc,cardKey){
+  const st=JSON.parse(JSON.stringify(st0));
+  const r=st.r+1, R=ROUNDS[r-1];
+  const a=normAlloc(alloc);
+  let {h,add}=startOfRound(st,r);
+  let note=[];
+  // card
+  const co=R.card?cardOpt(r,cardKey):null;
+  let tipAmt=0;
+  if(co){
+    if(R.card.id==='bonus'){h.L+=co.cash; if(co.flag){Object.assign(st.fl,co.flag);} st.fl.card1=co.k;}
+    if(R.card.id==='tip'){tipAmt=co.tip; if(tipAmt>0){const p=payOut(h,tipAmt); } st.fl.tip=tipAmt;}
+    if(R.card.id==='stepup'){st.fl.stepup=co.stepup;}
+  }
+  const pre={...h}; const T0=total(h);
+  const wEbefore=T0?h.E/T0:0;
+  // sells and switching cost
+  let sells=0; ['D','E','G'].forEach(k=>{const t=T0*a[k]; sells+=Math.max(0,h[k]-t);});
+  const cost=sells*CFG.switchCost;
+  const T1=T0-cost;
+  const nh={}; BK.forEach(k=>nh[k]=T1*a[k]);
+  const decision={...nh}; // holdings right after decision
+  // returns
+  const ret={}; BK.forEach(k=>{ret[k]=R.ret[k]/100; nh[k]*=1+ret[k];});
+  const afterRet=total(nh);
+  if(tipAmt>0){nh.L+=tipAmt*0.2; note.push('tip');}
+  // shock
+  let shockPaid=0, shockCost=0, sq=false, shockShort=0, soldTotal={L:0,D:0,E:0,G:0};
+  if(R.shock){
+    shockCost=(R.shock.amt===R.shock.insured)?R.shock.amt:(st.fl.insured?R.shock.insured:R.shock.amt);
+    const p=payOut(nh,shockCost); shockPaid=p.got; shockShort=p.short; BK.forEach(k=>soldTotal[k]+=p.sold[k]);
+  }
+  // goal
+  let goalRes=null;
+  if(R.goalDue){
+    const g=GOALS.find(x=>x.id===R.goalDue);
+    const need=goalCost(g,r);
+    if(g.check){ const f=clamp(total(nh)/need,0,1); st.paid[g.id]={funded:Math.min(total(nh),need),cost:need,frac:f}; goalRes={g,need,funded:Math.min(total(nh),need),frac:f}; }
+    else {const p=payOut(nh,need); const fnd=p.got; st.paid[g.id]={funded:fnd,cost:need,frac:clamp(fnd/need,0,1)}; goalRes={g,need,funded:fnd,frac:clamp(fnd/need,0,1)}; BK.forEach(k=>soldTotal[k]+=p.sold[k]);}
+  }
+  sq=(soldTotal.E>1||soldTotal.G>1);
+  // behaviour
+  const prevR=r>1?ROUNDS[r-2]:null;
+  const eNow=a.E, eBefore=wEbefore;
+  let panic=false,fomo=false,dip=false,steady=false;
+  if(prevR&&prevR.ret.E<=-10){ if(eBefore-eNow>=0.15)panic=true; else if(eNow-eBefore>=0.05)dip=true; else steady=true; }
+  if(prevR&&prevR.ret.E>=20&&eNow-eBefore>=0.15)fomo=true;
+  const turnPct=T0?sells/T0:0;
+  // resilience
+  const Ldec=decision.L, Ddec=decision.D;
+  const safety=40*Math.min(1,Ldec/CFG.buffer);
+  const mx=Math.max(a.L,a.D,a.E,a.G);
+  let div= mx<=0.55?20: mx<=0.70?12: mx<=0.85?5:0;
+  if(a.E<0.15&&r<=5)div=Math.min(div,6); // no growth engine with years to go
+  let N=0; GOALS.forEach(g=>{ if(!g.check&&!st.paid[g.id]&&(g.due===r||g.due===r+1)) N+=goalCost(g,r); });
+  if(a.L>0.40&&N===0)div=Math.min(div,4); // cash drag
+  const hor=N>0?20*Math.min(1,(Ldec+Ddec)/(N+CFG.buffer)):20;
+  let beh=16;
+  if(panic)beh-=12; if(fomo)beh-=10; if(turnPct>0.6)beh-=5; if(sq)beh-=8;
+  if(dip)beh+=6; else if(steady)beh+=3;
+  if(co)beh+=co.disc;
+  beh=clamp(beh,0,20);
+  const resR={safety:Math.round(safety*10)/10,div,hor:Math.round(hor*10)/10,beh,total:Math.round((safety+div+hor+beh)*10)/10};
+  st.res.push(resR);
+  if(panic)st.pn++; if(fomo)st.fo++; if(dip)st.dp++;
+  st.eqw.push(a.E);
+  st.h=nh; st.r=r;
+  const rep={r,ret,add,bonus:co&&R.card.id==='bonus'?co.cash:0,cost,afterRet,shockCost,shockPaid,shockShort,goalRes,panic,fomo,dip,steady,sq,turnPct,res:resR,tipAmt,
+             nw:total(nh), alloc:a, eBefore, co, N};
+  st.hist.push({r,nw:total(nh),alloc:a});
+  return {st,rep};
+}
+
+/* Scoring */
+function liveGoalScore(st){
+  let avail=total(st.h), score=0; const idx=inflIdx(Math.max(st.r,1));
+  GOALS.slice().sort((x,y)=>x.due-y.due).forEach(g=>{
+    let f;
+    if(st.paid[g.id]) f=st.paid[g.id].frac;
+    else {const need=g.base*(st.r>0?inflIdx(st.r):1)*(1); f=clamp(avail/need,0,1); avail-=Math.min(avail,need);}
+    score+=CFG.goalWeights[g.id]*f;
+  });
+  return score;
+}
+function totalWealth(st){let tw=total(st.h); Object.keys(st.paid).forEach(id=>{const g=GOALS.find(x=>x.id===id); if(!g.check)tw+=st.paid[id].funded;}); return tw;}
+let REF=null; // reference run filled below
+function wealthScore(st){ if(!REF||!st.r)return 0; const ref=REF[st.r-1].tw; return clamp((totalWealth(st)/ref-0.75)/0.25*100,0,100); }
+function scoreOf(st){
+  if(!st.r)return {gs:0,ws:0,rs:0,wg:0,sc:0};
+  const gs=liveGoalScore(st), ws=wealthScore(st);
+  const rs=st.res.reduce((s,x)=>s+x.total,0)/st.res.length;
+  const wg=0.6*gs+0.4*ws, sc=0.6*wg+0.4*rs;
+  const rd=x=>Math.round(x*10)/10;
+  return {gs:rd(gs),ws:rd(ws),rs:rd(rs),wg:rd(wg),sc:rd(sc)};
+}
+
+/* ---- Bots (ghost families) ---- */
+function smartAlloc(st){
+  const r=st.r+1, T=total(st.h)+CFG.surplus+(r>=6?st.fl.stepup:0)+(r===1?CFG.surplus*0+200000:0);
+  let nowDue=0,nextDue=0;
+  GOALS.forEach(g=>{ if(g.check||st.paid[g.id])return; if(g.due===r)nowDue+=goalCost(g,r)*1.02; else if(g.due===r+1)nextDue+=goalCost(g,r)*1.02; });
+  const yrsLeft=8-r+1;
+  const eqCap=yrsLeft>=5?0.62:yrsLeft>=3?0.5:yrsLeft===2?0.4:0.3;
+  let Lamt=Math.min(T,CFG.buffer*1.15+nowDue);
+  let Damt=Math.min(T-Lamt,nextDue+ (r>=7?T*0.2:0));
+  let rest=T-Lamt-Damt;
+  let E=Math.min(rest*0.68,T*eqCap), G=rest*0.14;
+  let Dx=rest-E-G;
+  const o={L:Lamt/T*100,D:(Damt+Dx)/T*100,E:E/T*100,G:G/T*100};
+  return o;
+}
+const BOTS=[
+ {id:'sharma',name:'Sharma-ji (Balanced Glide)',emoji:'🧘',alloc:(st)=>smartAlloc(st),card:{bonus:'B',tip:'A',stepup:'A'}},
+ {id:'gupta',name:'Gupta-ji (100% Equity)',emoji:'🎢',alloc:()=>({L:0,D:0,E:100,G:0}),card:{bonus:'A',tip:'C',stepup:'C'}},
+ {id:'verma',name:'Verma-ji (FD Forever)',emoji:'🛡️',alloc:()=>({L:60,D:40,E:0,G:0}),card:{bonus:'B',tip:'A',stepup:'A'}},
+ {id:'mehta',name:'Mehta-ji (WhatsApp Trader)',emoji:'📱',alloc:(st)=>{const t=[[10,20,60,10],[5,5,85,5],[5,5,85,5],[40,40,10,10],[10,10,70,10],[5,5,85,5],[5,5,85,5],[30,30,30,10]][st.r];return {L:t[0],D:t[1],E:t[2],G:t[3]};},card:{bonus:'C',tip:'B',stepup:'C'}}
+];
+function runBot(bot){
+  let st=newState(bot.name); const out=[];
+  for(let r=1;r<=CFG.rounds;r++){
+    const R=ROUNDS[r-1]; const ck=R.card?bot.card[R.card.id]:undefined;
+    const al=bot.alloc(st); const res=playRound(st,al,ck); st=res.st; out.push({r,st:JSON.parse(JSON.stringify(st)),tw:totalWealth(st)});
+  }
+  return out;
+}
+REF=runBot(BOTS[0]);
+function botScores(){ return BOTS.map(b=>{const run=b===BOTS[0]?REF:runBot(b); return {bot:b,runs:run.map(x=>{REF=REF;return {r:x.r,sc:scoreOf(x.st),nw:total(x.st.h),tw:x.tw,st:x.st};})};}); }
+/* ===== END ENGINE ===== */
+if(typeof module!=='undefined')module.exports={ROUNDS,GOALS,CFG,newState,playRound,scoreOf,BOTS,runBot,botScores,total,totalWealth,inflIdx,goalCost};
+
+/* ===== UI: helpers, storage, player ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function inr(n){n=Math.round(n);const neg=n<0;n=Math.abs(n);let s;
+  if(n>=1e7)s='₹'+(n/1e7).toFixed(2)+' Cr';else if(n>=1e5)s='₹'+(n/1e5).toFixed(2)+' L';else s='₹'+n.toLocaleString('en-IN');return (neg?'-':'')+s;}
+const pc=(x,d=0)=>(x>=0?'+':'')+x.toFixed(d)+'%';
+let MEM=null;
+function load(){try{const t=window.localStorage.getItem('kwq1');if(t)return JSON.parse(t);}catch(e){}return MEM;}
+function save(){try{localStorage.setItem('kwq1',JSON.stringify(S));}catch(e){}MEM=JSON.parse(JSON.stringify(S));}
+let S=null;try{S=load();}catch(e){S=null;}
+if(!S||typeof S!=='object')S=null;
+S=S||{role:'home',cfg:null,p:null,host:{fams:Array.from({length:10},(_,i)=>'Family '+(i+1)),salt:'',lock:true,entries:{},wa:{},tab:'setup'},tab:'play'};
+if(!S.host)S.host={fams:Array.from({length:10},(_,i)=>'Family '+(i+1)),salt:'',lock:true,entries:{},wa:{},tab:'setup'};
+const UI={alloc:null,card:null,tab:'play',showBots:true,board:'fam',round:0,toast:'',lastRound:null};
+
+function scTop(){try{window.scrollTo(0,0);}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800);}
+function copy(text){
+  const done=()=>toast('Copied! Paste it in WhatsApp');
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();
+    if(ok)done();else showCopyBox(text);};
+  try{navigator.clipboard.writeText(text).then(done,fb);}catch(e){fb();}
+}
+function showCopyBox(text){const o=document.createElement('div');o.className='overlay';o.innerHTML='<div class="body"><h2>Long-press to copy</h2><pre class="copy" style="color:#1f2340;width:100%;text-align:left">'+esc(text)+'</pre><button class="btn acc" id="cb-close">Done</button></div>';document.body.appendChild(o);o.querySelector('#cb-close').onclick=()=>o.remove();}
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))));}
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h;}
+function roundKey(salt,r,t){return String(1000+hash((salt||'KITTY')+t+r)%9000);}
+const norm=s=>String(s||'').trim().replace(/\s+/g,' ');
+const fkey=s=>norm(s).toLowerCase();
+
+/* ----- share payloads ----- */
+function mkPayload(fam,name,st){
+  const sc=scoreOf(st), ae=st.eqw.length?Math.round(st.eqw.reduce((a,b)=>a+b,0)/st.eqw.length*100):0;
+  const p={v:1,f:fam,n:name,r:st.r,nw:Math.round(total(st.h)),tw:Math.round(totalWealth(st)),gs:sc.gs,ws:sc.ws,rs:sc.rs,sc:sc.sc,pn:st.pn,fo:st.fo,dp:st.dp,ae,ti:st.fl.tip||0,c1:st.fl.card1||'',ins:st.fl.insured?1:0,
+    gp:GOALS.map(g=>st.paid[g.id]?Math.round(st.paid[g.id].frac*100):-1)};
+  p.k=hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000;return p;
+}
+function enc(p){return 'KK1:'+b64e(p);}
+function shareText(p){return '🪙 Kitty Wealth Quest · Round '+p.r+'/8\n'+p.f+' · '+p.n+'\nScore '+p.sc+' (Wealth & Goals '+(Math.round((0.6*p.gs+0.4*p.ws)*10)/10)+' · Resilience '+p.rs+')\n'+enc(p);}
+function parsePayloads(text){const out=[];(text.match(/KK1:[A-Za-z0-9_\-]+/g)||[]).forEach(m=>{try{const p=b64d(m.slice(4));if(p&&p.v===1&&p.k===hash(JSON.stringify([p.f,p.n,p.r,p.nw,p.sc]))%100000)out.push(p);}catch(e){}});return out;}
+
+/* ----- lessons ----- */
+function lessonFor(r,rep,st){
+  const L1=[
+  'Compounding rewards time, not excitement. A +22% year feels huge, but returns arrive in lumps, not on a schedule.',
+  'Inflation hit 8.5%, higher than what cash and FDs paid. Money that sits still quietly loses buying power; gold often helps in such years.',
+  'Equity fell 20% while rate cuts lifted debt. Asset classes do not move together, which is why mixing them smooths the ride.',
+  'Rebounds come without notice. The best days often follow the worst, so exiting at the bottom means missing the recovery.',
+  'Sideways markets test patience, and raises test discipline. Raising your monthly investing beats guessing the market.',
+  'Rallies tempt people to hold more risk just when money is needed. A goal two years away wants safer assets, however strong equity looks.',
+  'Income paused while markets wobbled. A cushion of about six months of expenses keeps you from selling at the wrong time.',
+  'Time in the market, a sensible mix and no knee-jerk moves beat clever predictions. That is the whole game.'];
+  let l2='';const fp=x=>Math.round(x*100)+'%';
+  switch(r){
+   case 1: l2=st.fl.insured?'Smart: ₹25,000 of health cover shields your investments from a big surprise. Watch Year 2.':(st.fl.card1==='C'?'Enjoying the bonus is human! Just keep protection and growth in the plan too.':'All invested is fine, but you have no health cover yet, and surprises love uninsured families.');break;
+   case 2: l2=rep.shockCost<=30000?'Your health cover turned a ₹3,00,000 bill into ₹30,000. Insurance protects compounding.':(rep.sq?'The ₹3,00,000 bill forced you to sell investments. An emergency fund exists for exactly this.':'The ₹3,00,000 bill came out of savings. Cover plus an emergency fund are your first two shields.');break;
+   case 3: l2=rep.goalRes&&rep.goalRes.frac<1?'The holiday was only '+fp(rep.goalRes.frac)+' funded. Money needed soon must be ready when the date arrives.':(rep.sq?'You sold equity at the bottom to pay the holiday bill. Goals under 3 years belong in safer buckets.':'The holiday was paid from safe buckets, so the crash never touched your plans.');break;
+   case 4: l2=rep.tipAmt>=100000?'The "guaranteed 3x" tip lost 80%. Guarantees and high returns never travel together.':(rep.panic?'Cutting equity right after the crash locked in the loss and skipped the +30% rebound.':rep.dip?'You added to equity after the fall. Buying when others are scared is how patience gets paid.':rep.steady?'You held steady through the storm and caught the rebound. Staying invested is a quiet superpower.':'You ignored the noise. No big moves, no regrets.');break;
+   case 5: l2=st.fl.stepup>=120000?'Your full step-up adds ₹1.2 lakh a year, compounding from next year.':st.fl.stepup>0?'Half-and-half is a fair deal: you enjoy more and still invest more.':'Each ₹10,000 a month not invested is about ₹1.2 lakh a year less compounding.';break;
+   case 6: l2=rep.goalRes&&rep.goalRes.frac<1?'The fees were only '+fp(rep.goalRes.frac)+' funded. A shortfall here means borrowing or compromising.':(rep.sq?'You sold equity or gold at prices you did not choose to meet the fees.':'Fees paid on time from safe buckets while equity kept growing for the long goal.');break;
+   case 7: l2=rep.sq?'The income gap forced you to sell investments. A bigger liquid cushion would have avoided it.':'Your cushion covered the gap and you kept your investments untouched.';break;
+   case 8: l2=rep.goalRes&&rep.goalRes.frac>=1?'Freedom Fund achieved! Compounding did the heavy lifting.':'You reached '+fp(rep.goalRes?rep.goalRes.frac:0)+' of the Freedom Fund. Starting earlier and stepping up SIPs close the gap.';break;
+  }
+  return [L1[r-1],l2];
+}
+
+/* ----- allocation helpers ----- */
+function currentWeights(st,r){const {h}=startOfRound(st,r);const co=ROUNDS[r-1].card;const T=total(h)||1;const o={};BK.forEach(k=>o[k]=Math.round(h[k]/T*100/5)*5);let d=100-sum(o);o.L+=d;return o;}
+function setAlloc(k,v){
+  const a=UI.alloc;v=Math.round(clamp(v,0,100)/5)*5;const others=BK.filter(x=>x!==k);const rest=100-v;const so=others.reduce((s,x)=>s+a[x],0);
+  const n={};n[k]=v;
+  if(so===0){others.forEach((x,i)=>n[x]=Math.round(rest/3/5)*5);}else others.forEach(x=>n[x]=Math.round(a[x]/so*rest/5)*5);
+  let d=100-sum(n);const big=others.slice().sort((x,y)=>n[y]-n[x])[0];n[big]=Math.max(0,n[big]+d);
+  if(sum(n)!==100){n[k]+=100-sum(n);}
+  UI.alloc=n;
+}
+function previewFor(st,r){
+  const R=ROUNDS[r-1];let {h,add}=startOfRound(st,r);let bonus=0;
+  const co=R.card?cardOpt(r,UI.card):null;
+  if(co){if(R.card.id==='bonus'){h.L+=co.cash;bonus=co.cash;}if(R.card.id==='tip'&&co.tip)payOut(h,co.tip);}
+  const T0=total(h);const a=normAlloc(UI.alloc);let sells=0;['D','E','G'].forEach(k=>sells+=Math.max(0,h[k]-T0*a[k]));
+  let N=0;GOALS.forEach(g=>{if(!g.check&&!st.paid[g.id]&&(g.due===r||g.due===r+1))N+=goalCost(g,r);});
+  const Ld=T0*a.L,Dd=T0*a.D;
+  return {T0,add,bonus,cost:sells*CFG.switchCost,N,Ld,Dd,mx:Math.max(a.L,a.D,a.E,a.G),safe:Ld/CFG.buffer,cover:N>0?(Ld+Dd)/(N+CFG.buffer):1,h};
+}
+
+/* ----- navigation ----- */
+function nav(){
+  const n=$('#nav');
+  if(S.role==='home'){n.style.display='none';return;}n.style.display='flex';
+  const items=S.role==='host'?[['setup','🛠️','Setup'],['rounds','🎬','Rounds'],['scores','🏆','Scores'],['wa','💬','WhatsApp'],['guide','📘','Guide']]:[['play','🎮','Play'],['rules','📖','Rules'],['me','📊','My Journey']];
+  const cur=S.role==='host'?S.host.tab:UI.tab;
+  n.innerHTML=items.map(i=>'<button data-nav="'+i[0]+'" class="'+(cur===i[0]?'on':'')+'"><b>'+i[1]+'</b>'+i[2]+'</button>').join('')+'<button data-act="home"><b>🏠</b>Exit</button>';
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-nav],[data-act],[data-opt],[data-pre]');if(!t)return;
+  if(t.dataset.nav){if(S.role==='host')S.host.tab=t.dataset.nav;else UI.tab=t.dataset.nav;save();render();scTop();return;}
+  if(t.dataset.opt){UI.card=t.dataset.opt;render();return;}
+  if(t.dataset.pre){applyPreset(t.dataset.pre);return;}
+  const f=ACT[t.dataset.act];if(f)f(t);
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset&&t.dataset.sl){setAlloc(t.dataset.sl,+t.value);liveDecision();}
+});
+
+/* ----- player: join ----- */
+function homeView(){
+  return '<div class="card hero c" style="padding:26px 16px"><div style="font-size:48px">🪙</div><h1 style="font-size:28px;margin:4px 0">Kitty Wealth Quest</h1><p class="mut" style="margin:6px 0 0">8 rounds. 4 buckets. 3 family goals.<br>Zero jargon, lots of "arrey wah!"</p></div>'+
+   '<button class="btn" data-act="goplayer" style="margin-bottom:10px">🎮 I am a player</button><button class="btn sec" data-act="gohost">🎙️ I am the host</button>'+
+   '<p class="xs mut c" style="margin-top:14px">Play as a couple on one phone, or each partner on their own phone with the same family name. Both a family board and an individual board are kept.</p>';
+}
+function joinView(){
+  const fams=S.cfg&&S.cfg.f&&S.cfg.f.length;
+  return '<div class="card"><h2>Join the game</h2>'+
+   '<label>Game code from host (optional)</label><input type="text" id="gc" placeholder="Paste game code" value="'+esc(UI.gc||'')+'"><button class="btn sec sm" style="margin-top:8px" data-act="applycode">Use code</button>'+
+   (fams?'<p class="xs mut">Code accepted: '+S.cfg.f.length+' families'+(S.cfg.l?', round keys ON':'')+'</p>':'<p class="xs mut">No code? You can still play in practice mode.</p>')+
+   '<label>Family name</label>'+(fams?'<select id="fam">'+S.cfg.f.map(f=>'<option>'+esc(f)+'</option>').join('')+'</select>':'<input type="text" id="fam" placeholder="e.g. Sharma Family">')+
+   '<label>Your name (or "Rahul &amp; Neha" if sharing a phone)</label><input type="text" id="pname" placeholder="Name">'+
+   '<button class="btn" style="margin-top:14px" data-act="join">Start playing</button></div>';
+}
+function newPlayer(fam,name){return {fam,name,st:newState(name),phase:'play',pend:null,rep:null,openedFor:0};}
+
+/* ----- player: main play view ----- */
+function topBar(p){
+  const sc=scoreOf(p.st);
+  return '<div class="top"><div><div class="brand">🪙 Kitty Wealth Quest</div><div class="xs mut">'+esc(p.fam)+' · '+esc(p.name)+'</div></div><span class="pill">Score '+sc.sc+'</span></div>'+
+   '<div class="prog">'+Array.from({length:8},(_,i)=>'<i class="'+(i<p.st.r?'on':(i===p.st.r?'cur':''))+'"></i>').join('')+'</div>';
+}
+function portfolioCard(st,h){
+  h=h||st.h;const T=total(h)||1;
+  return '<div class="card"><div class="row sp"><h3>Your portfolio</h3><span class="b">'+inr(total(h))+'</span></div>'+
+   '<div class="bar" style="margin:8px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+(h[k]/T*100)+'%"></i>').join('')+'</div>'+
+   '<div class="grid2 sm">'+BK.map(k=>'<div><span class="dot b'+k+'"></span>'+BEMO[k]+' '+BNAME[k].split(' ')[0]+'<br><b>'+inr(h[k])+'</b></div>').join('')+'</div></div>';
+}
+function goalsCard(st){
+  const r=Math.max(st.r,1);const rows=GOALS.map(g=>{
+    const p=st.paid[g.id];let status;
+    if(p)status=p.frac>=0.999?'<span class="chip g">✓ funded</span>':'<span class="chip y">'+Math.round(p.frac*100)+'% funded</span>';
+    else status='<span class="chip p">due Year '+g.due+'</span>';
+    const cost=p?p.cost:Math.round(g.base*(st.r>0?inflIdx(st.r):1));
+    return '<div class="row sp" style="margin:6px 0"><div>'+g.emoji+' <b>'+esc(g.name)+'</b><div class="xs mut">'+g.label+' · ~'+inr(cost)+(p?'':' (grows with inflation)')+'</div></div>'+status+'</div>';
+  }).join('');
+  return '<div class="card"><h3 style="margin-bottom:4px">Family goals</h3>'+rows+'</div>';
+}
+function playView(){
+  const p=S.p,st=p.st;let h=topBar(p);
+  if(p.phase==='result'&&p.rep)return h+resultView(p);
+  if(st.r>=8&&p.phase!=='locked')return h+finalView(p);
+  const r=st.r+1,R=ROUNDS[r-1];
+  if(p.phase==='locked')return h+lockedView(p,r);
+  if(S.cfg&&S.cfg.l&&p.openedFor!==r){
+    return h+'<div class="card c"><div style="font-size:44px">'+R.emoji+'</div><h2>Round '+r+' · '+R.year+'</h2><p class="mut">Waiting for the host to open this round.<br>Enter the round key the host announces.</p><input type="text" id="okey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="openround">Open round '+r+'</button></div>'+portfolioCard(st)+goalsCard(st);
+  }
+  if(!UI.alloc||UI.lastRound!==r){UI.alloc=currentWeights(st,r);UI.card=R.card?R.card.opts[0].k:null;UI.lastRound=r;}
+  const pv=previewFor(st,r);
+  h+='<div class="card hero"><div class="row"><div style="font-size:40px">'+R.emoji+'</div><div><div class="xs mut">Round '+r+' of 8 · '+R.year+'</div><h2>'+esc(R.title)+'</h2></div></div><p style="margin:8px 0 4px">'+esc(R.brief)+'</p><p class="sm mut" style="margin:0">💡 '+esc(R.hint)+'</p></div>';
+  h+=portfolioCard(st)+goalsCard(st);
+  if(R.card){h+='<div class="card"><h3>'+R.card.title+'</h3>'+R.card.opts.map(o=>'<div class="opt '+(UI.card===o.k?'sel':'')+'" data-opt="'+o.k+'"><b>'+esc(o.label)+'</b><div class="xs mut">'+esc(o.sub)+'</div></div>').join('')+'</div>';}
+  h+='<div class="card"><div class="row sp"><h3>Allocate your money</h3><span class="xs mut" id="amt"></span></div>'+
+     '<p class="xs mut" style="margin:2px 0 6px">New money this year: '+inr(pv.add)+' surplus. Set where <b>everything</b> should sit before the year plays out.</p>'+
+     BK.map(k=>'<div class="sl"><div class="sm"><span class="dot b'+k+'"></span><b>'+BEMO[k]+' '+({L:'Liquid',D:'Debt',E:'Equity',G:'Gold'})[k]+'</b></div><input type="range" min="0" max="100" step="5" data-sl="'+k+'" id="sl'+k+'" value="'+UI.alloc[k]+'"><div class="v" id="v'+k+'">'+UI.alloc[k]+'%</div></div>').join('')+
+     '<div class="row wrap" style="margin-top:4px"><button class="btn sec sm" data-pre="safe">Play safe</button><button class="btn sec sm" data-pre="bal">Balanced</button><button class="btn sec sm" data-pre="grow">Growth</button><button class="btn ghost sm" data-pre="keep">Keep current</button></div>'+
+     '<div id="meters" style="margin-top:12px"></div></div>';
+  h+='<button class="btn acc" data-act="lock">🔒 Lock in my choices</button><p class="xs mut c">Once locked you cannot change them. No peeking at the market!</p>';
+  return h;
+}
+function meter(label,val,good,txt){const col=good?'g':(val>0.6?'y':'r');return '<div class="row sp sm"><span>'+label+'</span><span class="chip '+col+'">'+txt+'</span></div>';}
+function liveDecision(){
+  const p=S.p;if(!p||!UI.alloc)return;const st=p.st,r=st.r+1;if(r>8)return;
+  BK.forEach(k=>{const v=$('#v'+k);if(v)v.textContent=UI.alloc[k]+'%';const s=$('#sl'+k);if(s&&+s.value!==UI.alloc[k])s.value=UI.alloc[k];});
+  const pv=previewFor(st,r);const a=$('#amt');if(a)a.textContent='To allocate: '+inr(pv.T0);
+  const m=$('#meters');if(!m)return;
+  const safeOK=pv.safe>=1,divOK=pv.mx<=0.55,horOK=pv.cover>=1;
+  m.innerHTML=
+   meter('🛟 Emergency buffer ('+inr(CFG.buffer)+' = ~6 months)',pv.safe,safeOK,safeOK?'Covered':inr(pv.Ld)+' liquid')+
+   meter('🧺 Not all eggs in one basket',divOK?1:0.5,divOK,divOK?'Spread out':'Heavy in one bucket')+
+   (pv.N>0?meter('⏳ Goal money due within 2 years ('+inr(pv.N)+')',pv.cover,horOK,horOK?'Safe money ready':'Cash+Debt too thin'):meter('⏳ Goals due within 2 years',1,true,'None close by'))+
+   '<div class="xs mut" style="margin-top:6px">Switching cost on what you sell from Debt/Equity/Gold: about '+inr(pv.cost)+'</div>';
+}
+function applyPreset(k){
+  const p=S.p,st=p.st,r=st.r+1;
+  UI.alloc=k==='safe'?{L:40,D:40,E:10,G:10}:k==='bal'?{L:20,D:30,E:40,G:10}:k==='grow'?{L:10,D:15,E:65,G:10}:currentWeights(st,r);
+  BK.forEach(x=>{});liveDecision();
+}
+function lockedView(p,r){
+  const R=ROUNDS[r-1],a=p.pend.alloc;
+  return '<div class="card c"><div style="font-size:44px">🔒</div><h2>Choices locked</h2><p class="mut">'+R.emoji+' '+esc(R.title)+'</p>'+
+   '<div class="bar" style="margin:10px 0">'+BK.map(k=>'<i class="b'+k+'" style="width:'+a[k]+'%"></i>').join('')+'</div>'+
+   '<div class="sm">'+BK.map(k=>BEMO[k]+' '+a[k]+'%').join(' · ')+'</div></div>'+
+   (S.cfg&&S.cfg.l?'<div class="card c"><p class="mut">Wait for the host to reveal the market.<br>Enter the reveal key.</p><input type="text" id="rkey" inputmode="numeric" placeholder="4-digit key" style="text-align:center;font-size:22px;letter-spacing:4px"><button class="btn" style="margin-top:10px" data-act="reveal">Reveal the year</button></div>':'<button class="btn acc" data-act="reveal">🎬 Reveal the year</button>');
+}
+function resultView(p){
+  const rep=p.rep,r=rep.r,R=ROUNDS[r-1],st=p.st,sc=scoreOf(st);
+  const before=rep.afterRet; const L=lessonFor(r,rep,st);
+  let h='<div class="card hero pop"><div class="xs mut">Round '+r+' result · '+R.year+'</div><h2>'+R.emoji+' '+esc(R.headline)+'</h2><div class="big" style="margin-top:6px">'+inr(rep.nw)+'</div><div class="mut sm">net worth after this year</div></div>';
+  h+='<div class="card"><h3>How each bucket did</h3><table><tr><th>Bucket</th><th class="n">Return</th></tr>'+BK.map(k=>'<tr><td>'+BEMO[k]+' '+BNAME[k]+' <span class="xs mut">('+Math.round(rep.alloc[k]*100)+'%)</span></td><td class="n '+(rep.ret[k]>=0?'up':'dn')+'">'+pc(rep.ret[k]*100,1)+'</td></tr>').join('')+'</table><div class="xs mut" style="margin-top:6px">Inflation this year: '+R.infl+'%'+(rep.cost>1?' · switching cost paid: '+inr(rep.cost):'')+'</div></div>';
+  let ev='';
+  if(rep.tipAmt>0)ev+='<div class="row sp" style="margin:6px 0"><span>💬 "Guaranteed 3x" tip</span><span class="dn">-'+inr(rep.tipAmt*0.8)+'</span></div>';
+  if(R.shock)ev+='<div class="row sp" style="margin:6px 0"><span>⚡ '+esc(R.shock.label.split(':')[0])+(rep.shockCost<R.shock.amt?' (cover helped)':'')+'</span><span class="dn">-'+inr(rep.shockCost)+'</span></div>';
+  if(rep.goalRes){const g=rep.goalRes;ev+='<div class="row sp" style="margin:6px 0"><span>'+g.g.emoji+' '+esc(g.g.name)+'</span><span class="'+(g.frac>=1?'up':'dn')+'">'+(g.frac>=1?'✓ funded ':Math.round(g.frac*100)+'% ')+inr(g.funded)+' / '+inr(g.need)+'</span></div>';}
+  if(ev)h+='<div class="card"><h3>Life happened</h3>'+ev+(rep.sq?'<div class="chip r">💥 Forced to sell equity/gold</div>':'')+'</div>';
+  const rs=rep.res;
+  h+='<div class="card"><div class="row sp"><h3>Round resilience</h3><span class="pill">'+rs.total+'/100</span></div>'+
+   [['🛟 Safety net',rs.safety,40],['🧺 Diversification',rs.div,20],['⏳ Horizon match',rs.hor,20],['🧠 Behaviour',rs.beh,20]].map(x=>'<div class="sm" style="margin-top:6px">'+x[0]+' <b>'+x[1]+'</b>/'+x[2]+'<div class="mini"><i style="width:'+(x[1]/x[2]*100)+'%"></i></div></div>').join('')+
+   '<div style="margin-top:8px">'+(rep.panic?'<span class="chip r">😱 Panic sell</span>':'')+(rep.fomo?'<span class="chip r">🏃 FOMO chase</span>':'')+(rep.dip?'<span class="chip g">🛒 Dip buyer</span>':'')+(rep.steady?'<span class="chip g">🧘 Steady hand</span>':'')+(rep.turnPct>0.6?'<span class="chip y">🔄 Heavy churn</span>':'')+'</div></div>';
+  h+='<div class="lesson"><b>💡 Money Lesson</b><p>'+esc(L[0])+'</p><p>'+esc(L[1])+'</p></div>';
+  h+='<div class="card" style="margin-top:12px"><div class="grid2 c"><div><div class="xs mut">Wealth &amp; Goals</div><div class="big">'+sc.wg+'</div></div><div><div class="xs mut">Resilience</div><div class="big">'+sc.rs+'</div></div></div><div class="c b" style="margin-top:6px">Overall score: '+sc.sc+'</div></div>';
+  h+='<button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy my score for the host</button><button class="btn" data-act="next">'+(r>=8?'See my final scorecard 🎉':'On to Year '+(r+1)+' →')+'</button>';
+  return h;
+}
+function awardsFor(p){
+  const a=[];if(p.dp>0)a.push('🛒 Dip Buyer');if(p.pn===0&&p.fo===0&&p.ti===0)a.push('🧘 Zen Master');if(p.ins)a.push('🛡️ Well Protected');if(p.c1==='C')a.push('🎁 Joy Maximiser');if(p.ti>=300000)a.push('🎰 Tip-Taker Gold Medal');if(p.ae>=70)a.push('🎢 Rollercoaster Rider');if(p.rs>=85)a.push('🏰 Fortress Finances');if(p.pn>0)a.push('😱 Knee-jerk Ninja');return a;
+}
+function finalView(p){
+  const st=p.st,sc=scoreOf(st),pay=mkPayload(p.fam,p.name,st);
+  const bots=botScores().map(b=>({b:b.bot,sc:b.runs[7].sc.sc}));
+  let h='<div class="card hero c pop"><div style="font-size:44px">🏁</div><div class="mut">Final score</div><div class="big" style="font-size:56px">'+sc.sc+'</div><div class="mut">Wealth &amp; Goals '+sc.wg+' · Resilience '+sc.rs+'</div></div>';
+  h+='<div class="card"><h3>Goal report</h3>'+GOALS.map(g=>{const x=st.paid[g.id];return '<div class="row sp" style="margin:6px 0"><span>'+g.emoji+' '+esc(g.name)+'</span><span class="'+(x&&x.frac>=1?'up':'dn')+'">'+(x?Math.round(x.frac*100)+'%':'-')+'</span></div>';}).join('')+'<div class="xs mut">Net worth '+inr(total(st.h))+' · total wealth created '+inr(totalWealth(st))+'</div></div>';
+  h+='<div class="card"><h3>Versus the ghost families</h3><table>'+bots.concat([{b:{emoji:'🫵',name:'You'},sc:sc.sc}]).sort((a,b)=>b.sc-a.sc).map(x=>'<tr '+(x.b.name==='You'?'style="font-weight:800;background:#fff8dc"':'')+'><td>'+x.b.emoji+' '+esc(x.b.name)+'</td><td class="n">'+x.sc+'</td></tr>').join('')+'</table></div>';
+  const aw=awardsFor(pay);h+='<div class="card"><h3>Your badges</h3>'+(aw.length?aw.map(x=>'<span class="chip p">'+x+'</span>').join(''):'<span class="mut">Play on, a badge is waiting.</span>')+'</div>';
+  h+='<div class="card"><h3>Remember these 4</h3><p class="sm">1. Time in the market beats timing the market.<br>2. Money needed soon should not ride the market.<br>3. Insurance + emergency fund protect compounding.<br>4. Raise your SIP when your income rises.</p></div>';
+  h+='<button class="btn sec" data-act="sharescore" style="margin-bottom:8px">📤 Copy final score for the host</button><button class="btn ghost" data-act="again">🔁 Play again (practice)</button>';
+  return h;
+}
+function rulesView(){
+  const rows=BK.map(k=>{const d={L:['Safe, boring, always available','~5.5-6.5% (about inflation)'],D:['Steady, falls a bit when rates rise, gains when rates fall','~6-9.5%'],E:['Big long-term growth, scary drops','-20% to +30% a year'],G:['Hedge when inflation or fear rises','-2% to +20%']}[k];return '<tr><td>'+BEMO[k]+' <b>'+BNAME[k]+'</b></td><td class="sm">'+d[0]+'</td></tr>';}).join('');
+  return '<div class="top"><div class="brand">📖 How to play</div></div>'+
+  '<div class="card"><details open><summary>🎯 The goal</summary><p>Grow your family portfolio over 8 "years" (rounds) and meet 3 life goals, without panic moves. Start: ₹10,00,000 + ₹6,00,000 saved each year (₹50,000 a month).</p></details>'+
+  '<details><summary>🧺 The 4 buckets</summary><table>'+rows+'</table></details>'+
+  '<details><summary>🔁 Each round</summary><p>1) Host opens the round (a key may be needed).<br>2) Read the scenario and choose a life-card option if there is one.<br>3) Set your allocation across the 4 buckets (the whole portfolio, new savings included).<br>4) Lock in. Host reveals the market. See results and the Money Lesson.</p></details>'+
+  '<details><summary>🎯 Goals</summary><p>✈️ Holiday + car (₹5L, Year 3)<br>🎓 College / down-payment (₹18L, Year 6)<br>🌅 Freedom Fund (₹38L, Year 8)<br>Amounts are in today\'s money and grow with real inflation. Due goals are paid from Liquid first, then Debt, Gold, then Equity (selling has exit costs).</p></details>'+
+  '<details><summary>🧮 Scoring</summary><p><b>Overall = 60% Wealth &amp; Goals + 40% Resilience.</b></p><p>Wealth &amp; Goals = 60% goal funding (25/30/45 weights) + 40% total wealth versus Sharma-ji, a balanced reference family.</p><p>Resilience (average of rounds, 100 each): Safety net 40 (liquid vs 6 months of expenses), Diversification 20, Horizon match 20 (money for goals due in 2 years sits in Liquid/Debt), Behaviour 20.</p><p>Behaviour: panic selling -12, FOMO chasing -10, heavy churn -5, forced selling -8; steady hand +3, dip buying +6; life-card choices add or subtract points.</p></details>'+
+  '<details><summary>⚠️ Costs</summary><p>Switching: 0.5% of what you sell from Debt/Equity/Gold. Emergencies are paid from Liquid first.</p></details>'+
+  '<details><summary>👥 Couples &amp; leaderboards</summary><p>Same family name on two phones: family score = average of both partners. Boards: Family, Individual, Couple head-to-head. Ghost families (Sharma-ji, Gupta-ji, Verma-ji, Mehta-ji) play along.</p></details></div>';
+}
+function meView(){
+  const p=S.p;if(!p)return '';const st=p.st;
+  let h=topBar(p);
+  if(!st.r)return h+'<div class="card c mut">Play a round first to see your journey.</div>';
+  const ref=REF;const W=320,H=140;const pts=st.hist.map(x=>x.nw);const rp=ref.slice(0,st.r).map(x=>total(x.st.h));
+  const mx=Math.max(...pts,...rp)*1.05;const X=i=>20+i*(W-30)/Math.max(1,st.r-1||1);const Y=v=>H-14-v/mx*(H-24);
+  const line=a=>a.map((v,i)=>(i?'L':'M')+X(i)+','+Y(v)).join(' ');
+  h+='<div class="card"><h3>Net worth vs Sharma-ji</h3><svg viewBox="0 0 '+W+' '+H+'" width="100%"><path d="'+line(rp)+'" fill="none" stroke="#9aa0c3" stroke-width="2" stroke-dasharray="4 3"/><path d="'+line(pts)+'" fill="none" stroke="#5b3df5" stroke-width="3"/>'+pts.map((v,i)=>'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="#5b3df5"/>').join('')+'</svg><div class="xs mut">Purple: you · dashed: Sharma-ji</div></div>';
+  h+='<div class="card"><h3>Round by round</h3><table><tr><th>Year</th><th>Mix L/D/E/G</th><th class="n">Net worth</th><th class="n">Res.</th></tr>'+st.hist.map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="sm">'+BK.map(k=>Math.round(x.alloc[k]*100)).join('/')+'</td><td class="n">'+inr(x.nw)+'</td><td class="n">'+st.res[i].total+'</td></tr>').join('')+'</table></div>';
+  return h;
+}
+
+/* ----- actions (player) ----- */
+const ACT={};
+ACT.goplayer=()=>{S.role='player';if(!S.p)S.p=null;save();render();};
+ACT.gohost=()=>{S.role='host';save();render();};
+ACT.home=()=>{S.role='home';save();render();};
+ACT.applycode=()=>{const v=($('#gc')||{}).value||'';try{const c=b64d(v.trim());if(!c.f)throw 0;S.cfg=c;UI.gc=v;save();render();toast('Game code accepted');}catch(e){toast('That code did not work');}};
+ACT.join=()=>{const fam=norm(($('#fam')||{}).value),name=norm(($('#pname')||{}).value);if(!fam||!name){toast('Please add family and name');return;}
+  S.p=newPlayer(fam,name);UI.alloc=null;UI.lastRound=null;save();render();};
+ACT.openround=()=>{const r=S.p.st.r+1;const k=(($('#okey')||{}).value||'').trim();if(k===roundKey(S.cfg.s,r,'O')){S.p.openedFor=r;save();render();}else toast('Wrong key. Ask the host.');};
+ACT.lock=()=>{const p=S.p,r=p.st.r+1;p.pend={alloc:{...UI.alloc},card:UI.card};p.phase='locked';save();render();scTop();};
+ACT.reveal=()=>{const p=S.p,r=p.st.r+1;if(S.cfg&&S.cfg.l){const k=(($('#rkey')||{}).value||'').trim();if(k!==roundKey(S.cfg.s,r,'R')){toast('Wrong key. Wait for the host.');return;}}
+  const res=playRound(p.st,p.pend.alloc,p.pend.card);p.st=res.st;p.rep=res.rep;p.phase='result';p.pend=null;save();render();scTop();};
+ACT.next=()=>{S.p.phase='play';S.p.rep=null;UI.lastRound=null;save();render();scTop();};
+ACT.sharescore=()=>{const p=S.p;copy(shareText(mkPayload(p.fam,p.name,p.st)));};
+ACT.again=()=>{const p=S.p;S.p=newPlayer(p.fam,p.name);UI.lastRound=null;save();render();};
+
+/* ===== UI: host console, finale, render ===== */
+const H=()=>S.host;
+function ensureSalt(){if(!H().salt){H().salt=Math.random().toString(36).slice(2,5).toUpperCase();}}
+function gameCode(){ensureSalt();return b64e({f:H().fams,s:H().salt,l:H().lock?1:0});}
+function addEntry(p){const k=fkey(p.f)+'|'+fkey(p.n);const e=H().entries[k]||(H().entries[k]={});e[p.r]=p;}
+function overlay(html){const o=document.createElement('div');o.className='overlay';o.innerHTML=html;document.body.appendChild(o);return o;}
+let _bots=null;function bots(){if(!_bots)_bots=botScores();return _bots;}
+
+/* ---- board data ---- */
+function maxRound(){let m=0;Object.values(H().entries).forEach(e=>Object.keys(e).forEach(r=>m=Math.max(m,+r)));return m;}
+function playersAt(R){
+  const out=[];Object.values(H().entries).forEach(e=>{const rs=Object.keys(e).map(Number).filter(r=>r<=R).sort((a,b)=>b-a);if(rs.length)out.push(e[rs[0]]);});return out;
+}
+function famBoard(R){
+  const map={};
+  (H().fams||[]).forEach(f=>{if(norm(f))map[fkey(f)]={name:norm(f),m:[]};});
+  playersAt(R).forEach(p=>{const k=fkey(p.f);(map[k]||(map[k]={name:p.f,m:[]})).m.push(p);});
+  return Object.values(map).map(f=>{const n=f.m.length;const avg=x=>n?Math.round(f.m.reduce((s,p)=>s+p[x],0)/n*10)/10:0;return {name:f.name,m:f.m,n,sc:avg('sc'),gs:avg('gs'),ws:avg('ws'),rs:avg('rs'),nw:n?Math.round(f.m.reduce((s,p)=>s+p.nw,0)/n):0};}).sort((a,b)=>(b.n>0)-(a.n>0)||b.sc-a.sc);
+}
+function botRows(R){if(!R)return [];return bots().map(b=>{const x=b.runs[R-1];return {bot:true,name:b.bot.emoji+' '+b.bot.name,sc:x.sc.sc,gs:x.sc.gs,ws:x.sc.ws,rs:x.sc.rs,nw:Math.round(x.nw)};});}
+
+function scoresView(){
+  const R=UI.round||maxRound(),mr=maxRound();const hh=H();
+  let h='<div class="top"><div class="brand">🏆 Scoreboard</div><span class="pill">Round '+(R||'-')+'</span></div>';
+  h+='<div class="card"><label style="margin-top:0">Paste players\' score messages (many at once)</label><textarea id="paste" placeholder="Paste WhatsApp messages with KK1: codes"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" data-act="addscores">Add scores</button><button class="btn ghost sm" data-act="clearscores">Clear all</button></div></div>';
+  const n=Object.keys(hh.entries).length;
+  if(!n)return h+'<div class="card c mut">No scores yet. Players tap "Copy my score for the host" after each round, or use the 💬 WhatsApp tab to resolve rounds from chat replies.</div>';
+  h+='<div class="row sp wrap"><div class="tabs">'+[['fam','Families'],['ind','Individuals'],['cpl','Couples']].map(x=>'<button data-act="board" data-b="'+x[0]+'" class="'+(UI.board===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+
+     '<div class="row"><select id="rsel" style="width:auto;padding:8px">'+Array.from({length:mr},(_,i)=>'<option value="'+(i+1)+'" '+((i+1)===R?'selected':'')+'>Round '+(i+1)+'</option>').join('')+'</select></div></div>';
+  h+='<label class="row" style="margin:0 0 8px;font-weight:600"><input type="checkbox" id="bt" '+(UI.showBots?'checked':'')+' style="width:auto"> Show ghost families (Sharma-ji &amp; co.)</label>';
+  const rows=(a)=>a.map((x,i)=>'<tr class="'+(x.bot?'ghost-row':'')+'"><td>'+(x.bot?'·':(i+1))+'</td><td>'+esc(x.name)+(x.n?'<div class="xs mut">'+x.n+' player'+(x.n>1?'s':'')+'</div>':'')+'</td><td class="n b">'+(x.n===0?'-':x.sc)+'</td><td class="n sm">'+(x.n===0?'':x.gs+'/'+x.ws)+'</td><td class="n sm">'+(x.n===0?'':x.rs)+'</td></tr>').join('');
+  const head='<tr><th>#</th><th>Name</th><th class="n">Score</th><th class="n">Goals/Wealth</th><th class="n">Resil.</th></tr>';
+  if(UI.board==='fam'){
+    let a=famBoard(R);if(UI.showBots)a=a.concat(botRows(R));a.sort((x,y)=>((y.n===0?-1:y.sc)-(x.n===0?-1:x.sc)));
+    let rk=0;h+='<div class="card"><table>'+head+a.map(x=>{if(!x.bot&&x.n>0)rk++;return rows([x]).replace('<td>'+(x.bot?'·':1)+'</td>','<td>'+(x.bot?'·':(x.n?rk:'-'))+'</td>');}).join('')+'</table></div>';
+    const waiting=famBoard(R).filter(f=>f.n===0).length;if(waiting)h+='<p class="xs mut c">Waiting for '+waiting+' famil'+(waiting>1?'ies':'y')+' to submit.</p>';
+  }else if(UI.board==='ind'){
+    let a=playersAt(R).map(p=>({name:p.n+' ('+p.f+')',n:1,sc:p.sc,gs:p.gs,ws:p.ws,rs:p.rs})).sort((x,y)=>y.sc-x.sc);
+    if(UI.showBots)a=a.concat(botRows(R)).sort((x,y)=>y.sc-x.sc);
+    let rk=0;h+='<div class="card"><table>'+head+a.map(x=>{if(!x.bot)rk++;return rows([x]).replace('<td>1</td>','<td>'+rk+'</td>').replace('<div class="xs mut">1 player</div>','');}).join('')+'</table></div>';
+  }else{
+    const fb=famBoard(R).filter(f=>f.n>=2);
+    h+=fb.length?fb.map(f=>{const m=f.m.slice().sort((a,b)=>b.sc-a.sc);const a=m[0],b=m[1];const diff=Math.round((a.sc-b.sc)*10)/10;
+      return '<div class="card"><div class="row sp"><b>'+esc(f.name)+'</b><span class="pill">Family '+f.sc+'</span></div><div class="cmp" style="margin-top:8px"><div><div class="b">🏅 '+esc(a.n)+'</div><div class="big" style="font-size:24px">'+a.sc+'</div><div class="xs mut">Wealth '+a.ws+' · Resil. '+a.rs+'</div></div><div><div class="b">'+esc(b.n)+'</div><div class="big" style="font-size:24px">'+b.sc+'</div><div class="xs mut">Wealth '+b.ws+' · Resil. '+b.rs+'</div></div></div><div class="xs c" style="margin-top:6px">'+(diff<3?'💞 Perfectly in sync (gap '+diff+')':diff<10?'🙂 Close match, gap '+diff:'🍿 '+esc(a.n)+' leads by '+diff+', family dinner talk!')+'</div></div>';}).join(''):'<div class="card c mut">Couple head-to-head appears when two partners from the same family have submitted.</div>';
+  }
+  h+='<button class="btn acc" data-act="finale" style="margin-top:6px">🎉 Run the Grand Finale</button>';
+  return h;
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='rsel'){UI.round=+e.target.value;render();}
+  if(e.target.id==='bt'){UI.showBots=e.target.checked;render();}
+});
+
+/* ---- host: setup ---- */
+function setupView(){
+  ensureSalt();const hh=H();
+  return '<div class="top"><div class="brand">🛠️ Host setup</div></div>'+
+  '<div class="card"><h3>1. Families (one per line)</h3><textarea id="fams">'+esc(hh.fams.join('\n'))+'</textarea>'+
+  '<label class="row" style="margin-top:10px;font-weight:600"><input type="checkbox" id="lock" '+(hh.lock?'checked':'')+' style="width:auto"> Use round keys (host opens and reveals each round)</label>'+
+  '<button class="btn" style="margin-top:10px" data-act="savesetup">Save &amp; create game code</button></div>'+
+  '<div class="card"><h3>2. Share with players</h3><p class="sm mut">Send this code in your WhatsApp group together with the game link. Players paste it on the join screen.</p><pre class="copy">'+esc(gameCode())+'</pre><button class="btn sec" data-act="copycode">Copy invite message</button></div>'+
+  '<div class="card"><h3>Quick start</h3><p class="sm">Open 🎬 Rounds to see this game\'s keys and run each round. Use 🏆 Scores to paste score messages. No server needed: everything works on phones.</p><button class="btn red sm" data-act="resethost">Reset all host data</button></div>';
+}
+function roundsView(){
+  ensureSalt();const hh=H();
+  return '<div class="top"><div class="brand">🎬 Round control</div></div>'+(hh.lock?'':'<div class="card sm">Round keys are off. Players can open and reveal on their own.</div>')+
+  ROUNDS.map(R=>{const ko=roundKey(hh.salt,R.n,'O'),kr=roundKey(hh.salt,R.n,'R');
+    return '<div class="card"><div class="row sp"><b>'+R.emoji+' Round '+R.n+' · '+esc(R.title)+'</b></div><div class="row wrap" style="margin:8px 0"><div><div class="xs mut">OPEN key</div><span class="key">'+ko+'</span></div><div><div class="xs mut">REVEAL key</div><span class="key">'+kr+'</span></div></div>'+
+    '<div class="row wrap"><button class="btn sec sm" data-act="msgopen" data-r="'+R.n+'">📣 Copy open msg</button><button class="btn sec sm" data-act="bigreveal" data-r="'+R.n+'">📺 Big-screen reveal</button><button class="btn sec sm" data-act="msgreveal" data-r="'+R.n+'">📣 Copy reveal msg</button></div></div>';}).join('');
+}
+function openMsg(r){const R=ROUNDS[r-1],hh=H();return '🪙 *Kitty Wealth Quest: Round '+r+' is OPEN*\n'+R.emoji+' *'+R.title+'* ('+R.year+')\n'+R.brief+'\n💡 '+R.hint+(hh.lock?'\n🔑 Open key: '+roundKey(hh.salt,r,'O'):'')+'\nLock in your choices, then wait for my reveal!';}
+function revealMsg(r){const R=ROUNDS[r-1],hh=H();return '🎬 *Round '+r+' REVEAL*\n'+R.emoji+' '+R.headline+(R.shock?'\n⚡ '+R.shock.label:'')+'\n💡 '+lessonFor(r,{},{fl:{}})[0]+(hh.lock?'\n🔑 Reveal key: '+roundKey(hh.salt,r,'R'):'')+'\nThen copy your score and post it here!';}
+function bigReveal(r){
+  const R=ROUNDS[r-1],hh=H();
+  const bars=BK.map(k=>{const v=R.ret[k];const w=Math.min(100,Math.abs(v)*3.2);return '<div style="width:100%;text-align:left;margin:6px 0"><div class="row sp"><b>'+BEMO[k]+' '+BNAME[k]+'</b><b style="font-size:20px">'+pc(v,1)+'</b></div><div style="height:12px;background:rgba(255,255,255,.18);border-radius:9px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(3,w)+'%;background:'+(v>=0?'#63e6be':'#ff8787')+'"></i></div></div>';}).join('');
+  const o=overlay('<div class="body"><div style="font-size:64px">'+R.emoji+'</div><div class="mut">Round '+r+' · '+R.year+'</div><h1 style="font-size:28px">'+esc(R.headline)+'</h1>'+bars+'<div class="mut">Inflation: '+R.infl+'%'+(R.shock?' · ⚡ '+esc(R.shock.label):'')+(R.goalDue?' · 🎯 goal due this year':'')+'</div><div style="text-align:left;background:rgba(255,255,255,.12);padding:12px;border-radius:14px;width:100%"><b>Host talking points</b><p class="sm" style="margin:6px 0">• '+esc(R.talk[0])+'</p><p class="sm" style="margin:6px 0">• '+esc(R.talk[1])+'</p></div>'+(hh.lock?'<div>Reveal key<br><span class="key" style="font-size:34px">'+roundKey(hh.salt,r,'R')+'</span></div>':'')+'</div><button class="btn acc" id="ov-close">Close</button>');
+  o.querySelector('#ov-close').onclick=()=>o.remove();
+}
+
+/* ---- WhatsApp mode ---- */
+function postMsg(r){const R=ROUNDS[r-1];let m='🪙 *Kitty Wealth Quest: Round '+r+'* ('+R.year+')\n'+R.emoji+' *'+R.title+'*\n'+R.brief+'\n💡 '+R.hint+'\n';
+  m+='\nYour surplus this year: ₹6,00,000 (plus any extras).\n';
+  if(R.card){m+='\n'+R.card.title+'\n'+R.card.opts.map(o=>o.k+') '+o.label+' ('+o.sub+')').join('\n')+'\n';}
+  m+='\n*Reply in ONE line:*\nFamily/Name: L D E G'+(R.card?' '+R.card.opts.map(o=>o.k).join('|'):'')+'\nExample: Sharma/Rahul: 20 30 40 10'+(R.card?' B':'')+'\n(L=Liquid, D=Debt, E=Equity, G=Gold, total 100)';return m;}
+function waView(){
+  const hh=H();const mr=Math.max(1,UI.waRound||1);
+  return '<div class="top"><div class="brand">💬 WhatsApp mode</div></div>'+
+  '<div class="card"><p class="sm">Run a full round using only the group chat: post the round, players reply with one line, you paste the replies here and the app resolves everyone.</p><label>Round</label><select id="waround">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'" '+((i+1)===mr?'selected':'')+'>Round '+(i+1)+' · '+esc(ROUNDS[i].title)+'</option>').join('')+'</select></div>'+
+  '<div class="card"><h3>Step 1 · Post the round</h3><pre class="copy">'+esc(postMsg(mr))+'</pre><button class="btn sec" data-act="copypost">Copy round message</button></div>'+
+  '<div class="card"><h3>Step 2 · Paste replies (whole chat is fine)</h3><textarea id="wapaste" placeholder="Sharma/Rahul: 20 30 40 10 B&#10;Sharma/Neha: 25 25 40 10 B"></textarea><button class="btn" style="margin-top:8px" data-act="waresolve">Resolve round '+mr+'</button><div id="waout" class="sm" style="margin-top:8px"></div></div>'+
+  '<div class="card"><h3>Step 3 · Reveal &amp; results</h3><button class="btn sec sm" data-act="bigreveal" data-r="'+mr+'">📺 Big-screen reveal</button> <button class="btn sec sm" data-act="copyresults">📣 Copy results message</button></div>';
+}
+function parseWA(text){
+  const out=[];text.split(/\n/).forEach(line=>{const m=line.match(/([^\n:\[\]\/]+?)\s*\/\s*([^\n:\[\]\/]+?)\s*:\s*(\d{1,3})[\s,\-\/]+(\d{1,3})[\s,\-\/]+(\d{1,3})[\s,\-\/]+(\d{1,3})(?:\s*([ABCabc]))?\s*$/);
+    if(m)out.push({fam:norm(m[1]).replace(/^.*- /,''),name:norm(m[2]),a:{L:+m[3],D:+m[4],E:+m[5],G:+m[6]},card:(m[7]||'').toUpperCase()});});
+  const seen={};out.forEach(o=>seen[fkey(o.fam)+'|'+fkey(o.name)]=o);return Object.values(seen);
+}
+function resolveWA(r,text){
+  const lines=parseWA(text),hh=H(),msgs=[];let ok=0;
+  lines.forEach(o=>{
+    const key=fkey(o.fam)+'|'+fkey(o.name);const cur=hh.wa[key]||{st:newState(o.name),fam:o.fam,name:o.name};
+    if(sum(o.a)<=0){msgs.push('⚠️ '+o.fam+'/'+o.name+': allocation sums to 0');return;}
+    if(cur.st.r!==r-1){msgs.push('⏭️ '+o.fam+'/'+o.name+': already at round '+cur.st.r+', skipped');return;}
+    const R=ROUNDS[r-1];const ck=R.card?(R.card.opts.find(x=>x.k===o.card)?o.card:R.card.opts[0].k):undefined;
+    const res=playRound(cur.st,o.a,ck);cur.st=res.st;cur.fam=o.fam;cur.name=o.name;hh.wa[key]=cur;addEntry(mkPayload(o.fam,o.name,cur.st));ok++;
+    msgs.push('✅ '+o.fam+'/'+o.name+': score '+scoreOf(cur.st).sc+(R.card&&!o.card?' (card defaulted to '+ck+')':''));
+  });
+  save();return {ok,msgs,found:lines.length};
+}
+function resultsMsg(r){
+  const R=ROUNDS[r-1],fb=famBoard(r).filter(f=>f.n>0);const L=lessonFor(r,{},{fl:{}});
+  return '🏆 *Round '+r+' results*\n'+R.emoji+' '+R.headline+'\n\n'+fb.slice(0,5).map((f,i)=>(i+1)+'. '+f.name+' · '+f.sc).join('\n')+(fb.length>5?'\n...and '+(fb.length-5)+' more':'')+'\n\n💡 '+L[0];
+}
+
+/* ---- guide ---- */
+function guideView(){
+  const rows=ROUNDS.map(R=>'<tr><td><b>'+R.n+'</b></td><td>'+R.emoji+' '+esc(R.title)+'<div class="xs mut">'+esc(R.headline)+(R.shock?' · ⚡ '+esc(R.shock.label):'')+(R.goalDue?' · 🎯 goal':'')+'</div></td></tr>').join('');
+  return '<div class="top"><div class="brand">📘 Host guide</div></div>'+
+  '<div class="card"><details open><summary>🕒 Run of show (≈75 min)</summary><p class="sm">10 min: rules + join &nbsp;|&nbsp; 8 rounds × 6 min (open, lock, reveal, 2-line lesson, chatter) &nbsp;|&nbsp; 10 min: finale.<br>Rhythm: <b>Open key → players lock in → you do the big-screen reveal → read the reveal key → players see results → read the Money Lesson aloud.</b></p></details>'+
+  '<details><summary>🗺️ Round-by-round scenarios</summary><table>'+rows+'</table></details>'+
+  '<details><summary>🧮 Scoring logic</summary><p class="sm"><b>Score = 0.6 × Wealth &amp; Goals + 0.4 × Resilience</b><br>Wealth &amp; Goals = 0.6 × Goal funding (25/30/45 weights; pending goals ring-fenced by deadline) + 0.4 × Total wealth vs Sharma-ji (75% of his wealth = 0, 100% = 100).<br>Resilience = average per round of Safety net 40 + Diversification 20 + Horizon match 20 + Behaviour 20.<br>Safety: liquid vs ₹4.2L. Diversification: biggest bucket ≤55% = 20, ≤70% = 12, ≤85% = 5. No-growth penalty if equity &lt;15% in first 5 years; cash-drag penalty if liquid &gt;40% with no goal near. Horizon: Liquid+Debt vs goals due within 2 years + buffer. Behaviour: baseline 16, panic sell -12, FOMO -10, churn -5, forced sale -8, dip buyer +6, steady +3, life-card points.</p></details>'+
+  '<details><summary>💬 Pure WhatsApp version</summary><p class="sm">1. Post the round (🎬 button copies it). 2. Players reply <code>Family/Name: L D E G card</code>. 3. Paste the chat into the 💬 tab: it resolves every reply and keeps each player\'s portfolio for you. 4. Copy the results message back to the group. No keys or phones needed except the host\'s. Good for a group where only the host has the link.</p><p class="sm"><b>Google-Sheet version:</b> one tab per round with columns Family, Name, L, D, E, G, Card; apply the return row from the scenario table with SUMPRODUCT; carry holdings forward each round. The app does exactly this math for you.</p></details>'+
+  '<details><summary>🎭 Host tips</summary><p class="sm">Keep it playful: call out "Sharma-ji" like a family rival. Never shame a panic seller, thank them for the lesson. Do the lesson aloud, not the formulas. Let couples argue allocations, that is the fun.</p></details></div>';
+}
+
+/* ---- finale ---- */
+function finale(){
+  const R=maxRound();if(!R){toast('No scores yet');return;}
+  const fb=famBoard(R).filter(f=>f.n>0),ind=playersAt(R).slice().sort((a,b)=>b.sc-a.sc),pl=playersAt(R);
+  const cnt=f=>pl.filter(f).length,pctv=n=>pl.length?Math.round(n/pl.length*100):0;
+  const best=(key)=>pl.slice().sort((a,b)=>b[key]-a[key])[0];
+  const sh=bots()[0].runs[R-1].sc.sc;const beat=fb.filter(f=>f.sc>=sh).length;
+  const slides=[];
+  slides.push('<div style="font-size:70px">🥁</div><h1>And the winner of the kitty is...</h1><p class="mut">Tap to reveal</p>');
+  [2,1,0].forEach(i=>{const f=fb[i];if(!f)return;const medal=['🥇','🥈','🥉'][i];slides.push('<div style="font-size:80px">'+medal+'</div><div class="mut">'+['1st','2nd','3rd'][i]+' place</div><h1>'+esc(f.name)+'</h1><div class="big">'+f.sc+'</div><div class="mut">'+f.m.map(m=>esc(m.n)).join(' &amp; ')+'</div>');});
+  slides.push('<h2>Full family leaderboard</h2><table style="color:#fff;width:100%">'+fb.map((f,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(f.name)+'</td><td class="n">'+f.sc+'</td></tr>').join('')+'</table>');
+  if(ind[0])slides.push('<div style="font-size:60px">👑</div><div class="mut">Best individual</div><h1>'+esc(ind[0].n)+'</h1><div class="mut">'+esc(ind[0].f)+' · '+ind[0].sc+'</div>');
+  const aw=[];
+  const wz=best('tw'),fo=best('rs'),zen=pl.filter(p=>p.pn===0&&p.fo===0&&!p.ti).sort((a,b)=>b.sc-a.sc)[0],rr=best('ae'),db=pl.filter(p=>p.dp>0).sort((a,b)=>b.sc-a.sc)[0],tp=pl.filter(p=>p.ti>=300000)[0],jm=pl.filter(p=>p.c1==='C').sort((a,b)=>b.sc-a.sc)[0];
+  if(wz)aw.push(['💰','Wealth Wizard',wz]);if(fo)aw.push(['🏰','Fortress Finances',fo]);if(zen)aw.push(['🧘','Zen Master',zen]);if(rr)aw.push(['🎢','Rollercoaster Rider',rr]);if(db)aw.push(['🛒','Dip Buyer',db]);if(jm)aw.push(['🎁','Joy Maximiser',jm]);if(tp)aw.push(['🎰','Gupta-ji Gold Medal (hot tip)',tp]);
+  slides.push('<h2>🏅 Awards</h2><div style="text-align:left;width:100%">'+aw.map(a=>'<p style="margin:8px 0"><span style="font-size:26px">'+a[0]+'</span> <b>'+a[1]+'</b><br><span class="mut">'+esc(a[2].n)+' ('+esc(a[2].f)+')</span></p>').join('')+'</div>');
+  slides.push('<h2>Vs Sharma-ji</h2><div class="big">'+sh+'</div><p>His score. <b>'+beat+'</b> of '+fb.length+' families matched or beat him.</p><p class="mut">Gupta-ji (all equity): '+bots()[1].runs[R-1].sc.sc+' · Verma-ji (FD only): '+bots()[2].runs[R-1].sc.sc+' · Mehta-ji (trader): '+bots()[3].runs[R-1].sc.sc+'</p>');
+  slides.push('<h2>Group stats</h2><p>😱 '+pctv(cnt(p=>p.pn>0))+'% panic-sold after the crash</p><p>🏃 '+pctv(cnt(p=>p.fo>0))+'% chased a rally</p><p>🛡️ '+pctv(cnt(p=>p.ins))+'% bought health cover</p><p>🎰 '+pctv(cnt(p=>p.ti>0))+'% took the hot tip</p><p>🎢 Average equity allocation: '+(pl.length?Math.round(pl.reduce((s,p)=>s+p.ae,0)/pl.length):0)+'%</p>');
+  slides.push('<h2>Take-home 4</h2><p style="text-align:left">1. Time in the market beats timing it.<br><br>2. Money needed soon should not ride the market.<br><br>3. Insurance + emergency fund protect compounding.<br><br>4. Step up your SIP when income rises.</p>');
+  slides.push('<div style="font-size:70px">🙏</div><h1>Thank you!</h1><p class="mut">Now, who is paying for the snacks?</p>');
+  let i=0;const o=overlay('<div class="body" id="fs"></div><div class="row"><button class="btn sec" id="fp" style="background:rgba(255,255,255,.2);color:#fff">←</button><button class="btn acc" id="fn">Next →</button><button class="btn sec" id="fc" style="background:rgba(255,255,255,.2);color:#fff;width:auto">✕</button></div>');
+  const show=()=>{o.querySelector('#fs').innerHTML='<div class="pop" style="width:100%">'+slides[i]+'</div>';};show();
+  o.querySelector('#fn').onclick=()=>{if(i<slides.length-1){i++;show();}else o.remove();};o.querySelector('#fp').onclick=()=>{if(i>0){i--;show();}};o.querySelector('#fc').onclick=()=>o.remove();
+}
+
+/* ---- host actions ---- */
+ACT.savesetup=()=>{H().fams=($('#fams').value||'').split('\n').map(norm).filter(Boolean);H().lock=$('#lock').checked;save();toast('Saved');render();};
+ACT.copycode=()=>{copy('🪙 *Kitty Wealth Quest* is live!\nOpen the game link, tap "I am a player", paste this Game Code and join:\n\n'+gameCode());};
+ACT.resethost=()=>{const o=overlay('<div class="body"><h2>Reset all host data?</h2><p class="mut">Families, scores and WhatsApp-mode progress will be cleared.</p></div><button class="btn red" id="yes">Yes, reset</button><button class="btn acc" id="no" style="margin-top:8px">Cancel</button>');o.querySelector('#yes').onclick=()=>{S.host={fams:Array.from({length:10},(_,i)=>'Family '+(i+1)),salt:'',lock:true,entries:{},wa:{},tab:'setup'};save();o.remove();render();};o.querySelector('#no').onclick=()=>o.remove();};
+ACT.msgopen=t=>copy(openMsg(+t.dataset.r));
+ACT.msgreveal=t=>copy(revealMsg(+t.dataset.r));
+ACT.bigreveal=t=>bigReveal(+t.dataset.r);
+ACT.addscores=()=>{const ps=parsePayloads(($('#paste')||{}).value||'');ps.forEach(addEntry);UI.round=0;save();toast(ps.length?('Added '+ps.length+' score'+(ps.length>1?'s':'')):'No valid score codes found');render();};
+ACT.clearscores=()=>{H().entries={};H().wa={};save();render();};
+ACT.board=t=>{UI.board=t.dataset.b;render();};
+ACT.finale=()=>finale();
+ACT.copypost=()=>copy(postMsg(UI.waRound||1));
+ACT.waresolve=()=>{const r=UI.waRound||1;const res=resolveWA(r,($('#wapaste')||{}).value||'');$('#waout').innerHTML=(res.found?res.msgs.map(m=>'<div>'+esc(m)+'</div>').join(''):'<div>No valid reply lines found. Format: Family/Name: 20 30 40 10 B</div>')+(res.ok?'<div class="b" style="margin-top:6px">'+res.ok+' resolved. Check the 🏆 tab.</div>':'');UI.round=r;};
+ACT.copyresults=()=>copy(resultsMsg(UI.waRound||1));
+document.addEventListener('change',e=>{if(e.target.id==='waround'){UI.waRound=+e.target.value;render();}});
+
+/* ---- render ---- */
+function render(){
+  const app=$('#app');let h='';
+  if(S.role==='home')h=homeView();
+  else if(S.role==='host'){const t=S.host.tab;h=t==='setup'?setupView():t==='rounds'?roundsView():t==='scores'?scoresView():t==='wa'?waView():guideView();}
+  else{
+    if(!S.p)h='<div class="top"><div class="brand">🪙 Kitty Wealth Quest</div></div>'+joinView();
+    else h=UI.tab==='rules'?rulesView():UI.tab==='me'?meView():playView();
+  }
+  app.innerHTML=h;nav();
+  if(S.role==='player'&&S.p&&UI.tab==='play'&&S.p.phase==='play'&&S.p.st.r<8&&document.getElementById('meters'))liveDecision();
+}
+render();
+
+</script>
+</body>
+</html>
